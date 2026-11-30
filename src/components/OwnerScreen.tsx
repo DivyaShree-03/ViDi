@@ -11,6 +11,8 @@ import {
   Users,
 } from "lucide-react";
 import type { OwnerDashboardState } from "@/lib/types";
+import VidiBadge from "@/components/ui/VidiBadge";
+import VidiButton from "@/components/ui/VidiButton";
 import RoleNav from "./RoleNav";
 
 function offerStateBadge(state: string) {
@@ -89,15 +91,15 @@ export default function OwnerScreen({
               Shift Coverage
             </h1>
           </div>
-          <button
-            type="button"
+          <VidiButton
+            variant="secondary"
             onClick={() => void refreshState(true)}
             disabled={refreshing}
-            className="inline-flex min-h-10 items-center gap-1.5 rounded-xl border border-slate-300 bg-white px-3 py-1.5 text-xs font-bold text-slate-700 hover:bg-slate-50 disabled:opacity-50"
+            className="min-h-10 px-3 py-1.5 text-xs"
           >
             <RefreshCw className={`h-3.5 w-3.5 ${refreshing ? "animate-spin" : ""}`} />
             Refresh
-          </button>
+          </VidiButton>
         </div>
 
         <div className="mt-3 flex flex-wrap items-center gap-2 text-xs text-slate-600">
@@ -168,19 +170,17 @@ export default function OwnerScreen({
                   </h2>
                 </div>
                 {isOpen ? (
-                  <span className="inline-flex items-center gap-1 rounded-full bg-amber-100 px-2.5 py-1 text-xs font-bold text-amber-900">
+                  <VidiBadge tone="amber">
                     <AlertTriangle className="h-3.5 w-3.5" />
                     Open Gap
-                  </span>
+                  </VidiBadge>
                 ) : isCoveredReplacement ? (
-                  <span className="inline-flex items-center gap-1 rounded-full bg-emerald-100 px-2.5 py-1 text-xs font-bold text-emerald-800">
+                  <VidiBadge tone="green">
                     <CheckCircle2 className="h-3.5 w-3.5" />
                     Covered
-                  </span>
+                  </VidiBadge>
                 ) : (
-                  <span className="inline-flex items-center rounded-full bg-slate-100 px-2.5 py-1 text-xs font-bold text-slate-700">
-                    Assigned
-                  </span>
+                  <VidiBadge tone="neutral">Assigned</VidiBadge>
                 )}
               </div>
 

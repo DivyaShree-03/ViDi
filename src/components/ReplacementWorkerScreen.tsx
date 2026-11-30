@@ -11,6 +11,8 @@ import {
   XCircle,
 } from "lucide-react";
 import type { ReplacementWorkerState } from "@/lib/types";
+import VidiBadge from "@/components/ui/VidiBadge";
+import VidiButton from "@/components/ui/VidiButton";
 import RoleNav, { type ActiveRoleTab } from "./RoleNav";
 
 function generateOperationId(): string {
@@ -159,9 +161,7 @@ export default function ReplacementWorkerScreen({
               </span>
             </h1>
           </div>
-          <span className="inline-flex items-center rounded-full bg-indigo-50 px-3 py-1 text-xs font-semibold text-indigo-700 ring-1 ring-indigo-200">
-            {state.worker.language}
-          </span>
+          <VidiBadge tone="indigo">{state.worker.language}</VidiBadge>
         </div>
 
         <div className="mt-3 flex flex-wrap items-center justify-between gap-2 text-xs text-slate-600">
@@ -169,15 +169,15 @@ export default function ReplacementWorkerScreen({
             <Calendar className="h-3.5 w-3.5 text-slate-500" />
             {state.demoDateEn}
           </span>
-          <button
-            type="button"
+          <VidiButton
+            variant="secondary"
             onClick={() => void refreshState(true)}
             disabled={refreshing}
-            className="inline-flex items-center gap-1 rounded-lg border border-slate-200 bg-white px-2.5 py-1 font-semibold text-slate-700 hover:bg-slate-50"
+            className="min-h-8 px-2.5 py-1 text-xs"
           >
             <RefreshCw className={`h-3.5 w-3.5 ${refreshing ? "animate-spin" : ""}`} />
             Refresh
-          </button>
+          </VidiButton>
         </div>
       </header>
 
@@ -199,13 +199,13 @@ export default function ReplacementWorkerScreen({
         >
           <div className="flex items-center justify-between gap-2">
             <div className="flex items-center gap-2">
-              <span className="rounded-full bg-indigo-100 px-3 py-1 text-xs font-bold uppercase tracking-wider text-indigo-800">
+              <VidiBadge tone="indigo" className="uppercase tracking-wider">
                 Shift Cover Offer
-              </span>
+              </VidiBadge>
               {offer.source === "sample" && (
-                <span className="rounded-full bg-amber-100 px-2.5 py-0.5 text-[10px] font-bold text-amber-900">
+                <VidiBadge tone="amber" className="text-[10px]">
                   sample transcript
-                </span>
+                </VidiBadge>
               )}
             </div>
             <span className="font-mono text-xs text-slate-500">{offer.offerId}</span>

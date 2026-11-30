@@ -1,18 +1,16 @@
 export type HomeLocale = "en" | "ta" | "hi";
 
-export type SpeechSetupStatus = "loading" | "configured" | "missing" | "error";
-
-export interface HomeRoleShortcut {
-  key: "ravi" | "meena" | "arjun" | "owner";
-  href: string;
-  name: string;
-  role: string;
-}
-
 export interface HomeStepCard {
-  number: string;
+  key: "speak" | "confirm" | "covered";
   title: string;
   body: string;
+}
+
+export interface HomeRoleButton {
+  key: "ravi" | "meena" | "arjun" | "owner";
+  href: string;
+  label: string;
+  role: string;
 }
 
 export interface HomeCopy {
@@ -22,17 +20,21 @@ export interface HomeCopy {
   splashAriaLabel: string;
   splashLine: string;
   skipLabel: string;
-  languageNavLabel: string;
-  eyebrow: string;
+  languageLabel: string;
   headline: string;
   lead: string;
   startDemo: string;
-  speechStatus: Record<SpeechSetupStatus, string>;
-  voiceNote: string;
-  shortcutsHeading: string;
-  shortcuts: HomeRoleShortcut[];
-  cardsHeading: string;
-  cards: [HomeStepCard, HomeStepCard, HomeStepCard];
+  tryDuration: string;
+  heroImageAlt: string;
+  voiceBubbleText: string;
+  coveredBadgeText: string;
+  stakesLine: string;
+  stepsAriaLabel: string;
+  steps: [HomeStepCard, HomeStepCard, HomeStepCard];
+  rolesHeading: string;
+  rolesAriaLabel: string;
+  roles: HomeRoleButton[];
+  closingLine: string;
 }
 
 export const HOME_COPY: Record<HomeLocale, HomeCopy> = {
@@ -41,135 +43,132 @@ export const HOME_COPY: Record<HomeLocale, HomeCopy> = {
     htmlLang: "en",
     pageTitle: "ViDi · Morning Shift Coverage",
     splashAriaLabel: "ViDi introduction",
-    splashLine: "Today’s shift.",
+    splashLine: "Your shift won't go uncovered.",
     skipLabel: "Skip",
-    languageNavLabel: "Choose display language",
-    eyebrow: "Demo shop · Morning shift sheet",
-    headline: "Who’s covering the morning shift?",
-    lead: "Ravi reports he can’t come, and the owner sees who agrees to take his shift.",
+    languageLabel: "Language",
+    headline: "Who’s covering today?",
+    lead: "When a worker can’t come in, ViDi calmly finds a qualified replacement and shows you who agreed to cover.",
     startDemo: "Start the demo",
-    speechStatus: {
-      loading: "Checking voice setup.",
-      configured: "Tamil voice key is set.",
-      missing: "Speech key not set. You can try the sample transcript.",
-      error: "Couldn’t check voice setup. You can still open the demo.",
-    },
-    voiceNote: "Live speech in this demo is Tamil.",
-    shortcutsHeading: "Jump to a role screen",
-    shortcuts: [
-      { key: "ravi", href: "/worker/ravi", name: "Ravi", role: "Reports absence" },
-      { key: "meena", href: "/worker/meena", name: "Meena", role: "1st offer" },
-      { key: "arjun", href: "/worker/arjun", name: "Arjun", role: "2nd offer" },
-      { key: "owner", href: "/owner", name: "Owner", role: "Shift board" },
-    ],
-    cardsHeading: "How the shift gets covered",
-    cards: [
+    tryDuration: "Try it in 3 minutes",
+    heroImageAlt: "A fabrication shop worker checking her phone beside a workbench.",
+    voiceBubbleText: "I can't come tomorrow morning",
+    coveredBadgeText: "Meena agreed to cover",
+    stakesLine: "Without cover, a shift sits empty.",
+    stepsAriaLabel: "How ViDi works",
+    steps: [
       {
-        number: "01",
-        title: "Tell ViDi.",
-        body: "Ravi says in Tamil that he can’t come in.",
+        key: "speak",
+        title: "Speak",
+        body: "Ravi says in Tamil that he can’t come in for the morning shift.",
       },
       {
-        number: "02",
-        title: "Check the details.",
-        body: "He checks the shift and confirms before his absence is saved.",
+        key: "confirm",
+        title: "Confirm",
+        body: "He checks the shift details and confirms before anything is saved.",
       },
       {
-        number: "03",
-        title: "See who accepts.",
-        body: "Meena gets the offer. The owner sees the shift as covered once she accepts.",
+        key: "covered",
+        title: "Covered",
+        body: "Meena accepts the offer and you see the shift covered right away.",
       },
     ],
+    rolesHeading: "Open any screen directly",
+    rolesAriaLabel: "Role screens",
+    roles: [
+      { key: "ravi", href: "/worker/ravi", label: "Ravi", role: "Reports absence" },
+      { key: "meena", href: "/worker/meena", label: "Meena", role: "1st replacement" },
+      { key: "arjun", href: "/worker/arjun", label: "Arjun", role: "2nd replacement" },
+      { key: "owner", href: "/owner", label: "Owner", role: "Shop overview" },
+    ],
+    closingLine: "Know who is covering before the morning shift starts.",
   },
   ta: {
     langName: "தமிழ்",
     htmlLang: "ta",
     pageTitle: "ViDi · காலை ஷிப்ட் விவரம்",
     splashAriaLabel: "ViDi அறிமுகம்",
-    splashLine: "இன்றைய ஷிப்ட்",
+    splashLine: "உங்கள் ஷிப்ட் காலியாக இருக்காது.",
     skipLabel: "தவிர்",
-    languageNavLabel: "திரை மொழியைத் தேர்ந்தெடுக்கவும்",
-    eyebrow: "மாதிரி கடை · காலை ஷிப்ட் பதிவேடு",
-    headline: "காலை ஷிப்டுக்கு யார் வருவாங்க?",
-    lead: "ரவி வர முடியாதுன்னு சொன்னா, அவருக்குப் பதிலா யார் வரச் சம்மதிச்சிருக்காங்கன்னு கடை உரிமையாளர் பார்க்கலாம்.",
+    languageLabel: "மொழி",
+    headline: "இன்று ஷிப்டுக்கு யார் வருவாங்க?",
+    lead: "ஒரு பணியாளர் வர முடியாதுன்னு சொன்னா, தகுதியான மாற்று ஆளைத் தேடி யார் சம்மதிச்சாங்கன்னு ViDi உடனே காட்டும்.",
     startDemo: "டெமோவைத் தொடங்குங்கள்",
-    speechStatus: {
-      loading: "குரல் அமைப்பைச் சரிபார்க்கிறது.",
-      configured: "தமிழ் குரல் கீ அமைக்கப்பட்டுள்ளது.",
-      missing: "குரல் கீ இல்லை. மாதிரி உரையை வைத்து முயற்சி செய்யலாம்.",
-      error: "குரல் அமைப்பைச் சரிபார்க்க முடியவில்லை. ஆனாலும் டெமோவைத் திறக்கலாம்.",
-    },
-    voiceNote: "இந்த டெமோவில் நேரடி குரல் உள்ளீடு தமிழில் செயல்படும்.",
-    shortcutsHeading: "நேரடியாகப் பக்கத்தைத் திறக்க",
-    shortcuts: [
-      { key: "ravi", href: "/worker/ravi", name: "ரவி", role: "விடுப்பு அறிவிக்க" },
-      { key: "meena", href: "/worker/meena", name: "மீனா", role: "முதல் அழைப்பு" },
-      { key: "arjun", href: "/worker/arjun", name: "அர்ஜுன்", role: "இரண்டாம் அழைப்பு" },
-      { key: "owner", href: "/owner", name: "உரிமையாளர்", role: "ஷிப்ட் பலகை" },
-    ],
-    cardsHeading: "ஷிப்ட் எப்படி நிரம்பும்",
-    cards: [
+    tryDuration: "3 நிமிடங்களில் முயற்சிக்கலாம்",
+    heroImageAlt: "பணிமனை மேசையருகே தன் கைபேசியைப் பார்க்கும் தொழிற்கூடப் பணியாளர்.",
+    voiceBubbleText: "நாளை காலை வர முடியாது",
+    coveredBadgeText: "மீனா வரச் சம்மதித்தார்",
+    stakesLine: "மாற்று ஆள் இல்லாவிட்டால் ஷிப்ட் காலியாகிவிடும்.",
+    stepsAriaLabel: "ViDi செயல்படும் விதம்",
+    steps: [
       {
-        number: "01",
-        title: "பேசிச் சொல்லுங்க",
-        body: "ரவி வர முடியாதுன்னு தமிழில் பேசிச் சொல்வார்.",
+        key: "speak",
+        title: "பேசுங்கள்",
+        body: "ரவி காலை ஷிப்டுக்கு வர முடியாதுன்னு தமிழில் சொல்வார்.",
       },
       {
-        number: "02",
-        title: "ஷிப்டைச் சரிபாருங்க",
-        body: "விடுப்பு பதிவாகும் முன் ஷிப்ட் விவரங்களைப் பார்த்து உறுதிப்படுத்துவார்.",
+        key: "confirm",
+        title: "உறுதிப்படுத்துங்கள்",
+        body: "பதிவாகும் முன் ஷிப்ட் விவரங்களைப் பார்த்து உறுதி செய்வார்.",
       },
       {
-        number: "03",
-        title: "யார் வர்றாங்கன்னு பாருங்க",
-        body: "மீனாவுக்கு அழைப்பு போகும். அவர் சம்மதித்ததும் ஷிப்ட் நிரம்பியதை உரிமையாளர் பார்க்கலாம்.",
+        key: "covered",
+        title: "நிரம்பியது",
+        body: "மீனா சம்மதித்ததும் ஷிப்ட் நிரம்பியதை உடனே பார்க்கலாம்.",
       },
     ],
+    rolesHeading: "நேரடியாகப் பக்கத்தைத் திறக்க",
+    rolesAriaLabel: "பங்கு பக்கங்கள்",
+    roles: [
+      { key: "ravi", href: "/worker/ravi", label: "ரவி", role: "விடுப்பு அறிவிக்க" },
+      { key: "meena", href: "/worker/meena", label: "மீனா", role: "முதல் மாற்று" },
+      { key: "arjun", href: "/worker/arjun", label: "அர்ஜுன்", role: "இரண்டாம் மாற்று" },
+      { key: "owner", href: "/owner", label: "உரிமையாளர்", role: "கடை விவரம்" },
+    ],
+    closingLine: "காலை வேலை தொடங்கும் முன் யார் வருகிறார்கள் என்று உறுதியாகத் தெரிந்துகொள்ளுங்கள்.",
   },
   hi: {
     langName: "हिन्दी",
     htmlLang: "hi",
     pageTitle: "ViDi · सुबह की शिफ्ट",
     splashAriaLabel: "ViDi परिचय",
-    splashLine: "आज की शिफ्ट",
+    splashLine: "आपकी शिफ्ट खाली नहीं रहेगी।",
     skipLabel: "आगे बढ़ें",
-    languageNavLabel: "भाषा चुनें",
-    eyebrow: "डेमो दुकान · सुबह की शिफ्ट पर्चा",
-    headline: "सुबह की शिफ्ट कौन संभालेगा?",
-    lead: "रवि बताता है कि वह नहीं आ पाएगा, और दुकान का मालिक देख सकता है कि उसकी जगह आने के लिए कौन तैयार है।",
+    languageLabel: "भाषा",
+    headline: "आज की शिफ्ट कौन संभालेगा?",
+    lead: "जब कोई कर्मचारी न आ पाए, तो ViDi सही विकल्प ढूँढता है और आपको दिखाता है कि किसने आने की हामी भरी।",
     startDemo: "डेमो शुरू करें",
-    speechStatus: {
-      loading: "वॉइस सेटअप की जाँच हो रही है।",
-      configured: "तमिल वॉइस की सेट है।",
-      missing: "स्पीच की सेट नहीं है। आप सैंपल ट्रांसक्रिप्ट आज़मा सकते हैं।",
-      error: "वॉइस सेटअप की जाँच नहीं हो सकी। आप फिर भी डेमो खोल सकते हैं।",
-    },
-    voiceNote: "इस डेमो में लाइव आवाज़ इनपुट तमिल में है।",
-    shortcutsHeading: "सीधे किसी भूमिका की स्क्रीन खोलें",
-    shortcuts: [
-      { key: "ravi", href: "/worker/ravi", name: "रवि", role: "छुट्टी की सूचना" },
-      { key: "meena", href: "/worker/meena", name: "मीना", role: "पहला प्रस्ताव" },
-      { key: "arjun", href: "/worker/arjun", name: "अर्जुन", role: "दूसरा प्रस्ताव" },
-      { key: "owner", href: "/owner", name: "मालिक", role: "शिफ्ट बोर्ड" },
-    ],
-    cardsHeading: "काम कैसे आगे बढ़ता है",
-    cards: [
+    tryDuration: "3 मिनट में आज़माएँ",
+    heroImageAlt: "वर्कबेंच के पास अपना फ़ोन देखती हुई फ़ैब्रिकेशन शॉप की कर्मचारी।",
+    voiceBubbleText: "कल सुबह नहीं आ पाऊँगा",
+    coveredBadgeText: "मीना ने हामी भरी",
+    stakesLine: "बदले में कोई न आए, तो शिफ्ट खाली रह जाती है।",
+    stepsAriaLabel: "ViDi कैसे काम करता है",
+    steps: [
       {
-        number: "01",
-        title: "बोलकर बताएँ",
-        body: "रवि तमिल में बोलकर बताता है कि वह आज नहीं आ पाएगा।",
+        key: "speak",
+        title: "बोलें",
+        body: "रवि तमिल में बताता है कि वह सुबह की शिफ्ट में नहीं आ पाएगा।",
       },
       {
-        number: "02",
-        title: "शिफ्ट की जानकारी जाँचें",
-        body: "छुट्टी दर्ज होने से पहले वह शिफ्ट देखकर पक्का करता है।",
+        key: "confirm",
+        title: "पक्का करें",
+        body: "कुछ भी दर्ज होने से पहले वह शिफ्ट की जानकारी देखकर पक्का करता है।",
       },
       {
-        number: "03",
-        title: "देखें किसने हामी भरी",
-        body: "मीना को प्रस्ताव मिलता है। उसके हाँ करते ही मालिक को शिफ्ट भरी हुई दिखती है।",
+        key: "covered",
+        title: "शिफ्ट भरी",
+        body: "मीना के हाँ करते ही आपको शिफ्ट भरी हुई दिखती है।",
       },
     ],
+    rolesHeading: "सीधे कोई भी स्क्रीन खोलें",
+    rolesAriaLabel: "भूमिका स्क्रीन",
+    roles: [
+      { key: "ravi", href: "/worker/ravi", label: "रवि", role: "छुट्टी की सूचना" },
+      { key: "meena", href: "/worker/meena", label: "मीना", role: "पहला विकल्प" },
+      { key: "arjun", href: "/worker/arjun", label: "अर्जुन", role: "दूसरा विकल्प" },
+      { key: "owner", href: "/owner", label: "मालिक", role: "दुकान का हाल" },
+    ],
+    closingLine: "सुबह काम शुरू होने से पहले जान लें कि शिफ्ट कौन संभाल रहा है।",
   },
 };
 
@@ -182,4 +181,3 @@ export const HOME_LOCALES: Array<{ code: HomeLocale; label: string }> = [
 export function isHomeLocale(value: string | null | undefined): value is HomeLocale {
   return value === "en" || value === "ta" || value === "hi";
 }
-

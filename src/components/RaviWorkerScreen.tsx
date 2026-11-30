@@ -17,6 +17,7 @@ import {
 import type { RaviWorkerState, SmokeTrialRecord } from "@/lib/db";
 import type { InterpretedUtterance } from "@/lib/intent/parse";
 import { SAMPLE_TRANSCRIPT } from "@/lib/intent/parse";
+import VidiBadge from "@/components/ui/VidiBadge";
 import RoleNav from "./RoleNav";
 import SmokeTestPanel, { type SmokeSelection } from "./SmokeTestPanel";
 
@@ -596,9 +597,7 @@ export default function RaviWorkerScreen({
               <span className="text-lg font-medium text-slate-500">(ரவி)</span>
             </h1>
           </div>
-          <span className="inline-flex items-center rounded-full bg-indigo-50 px-3 py-1 text-xs font-semibold text-indigo-700 ring-1 ring-indigo-200">
-            தமிழ் · Tamil
-          </span>
+          <VidiBadge tone="indigo">தமிழ் · Tamil</VidiBadge>
         </div>
 
         <div className="mt-3 flex flex-wrap items-center gap-2 text-xs text-slate-600">
@@ -630,18 +629,16 @@ export default function RaviWorkerScreen({
             </p>
           </div>
           {workerState.shift.isAssignedToRavi ? (
-            <span className="inline-flex items-center gap-1 rounded-full bg-emerald-50 px-3 py-1 text-xs font-semibold text-emerald-700 ring-1 ring-emerald-200">
+            <VidiBadge tone="green">
               <UserCheck className="h-3.5 w-3.5" />
               Assigned to Ravi
-            </span>
+            </VidiBadge>
           ) : workerState.shift.assignedWorkerName ? (
-            <span className="inline-flex items-center gap-1 rounded-full bg-emerald-50 px-3 py-1 text-xs font-semibold text-emerald-700 ring-1 ring-emerald-200">
+            <VidiBadge tone="green">
               Covered by {workerState.shift.assignedWorkerName}
-            </span>
+            </VidiBadge>
           ) : (
-            <span className="inline-flex items-center gap-1 rounded-full bg-amber-50 px-3 py-1 text-xs font-semibold text-amber-800 ring-1 ring-amber-300">
-              Open for Cover
-            </span>
+            <VidiBadge tone="amber">Open for Cover</VidiBadge>
           )}
         </div>
 
@@ -764,13 +761,9 @@ export default function RaviWorkerScreen({
               Voice input ({workerState.sttProvider === "wispr" ? "Wispr" : "Sarvam"})
             </span>
             {workerState.sttKeyConfigured ? (
-              <span className="rounded-full bg-emerald-50 px-2.5 py-0.5 font-semibold text-emerald-700 ring-1 ring-emerald-200">
-                Key configured
-              </span>
+              <VidiBadge tone="green">Key configured</VidiBadge>
             ) : (
-              <span className="rounded-full bg-amber-100 px-2.5 py-0.5 font-bold text-amber-900 ring-1 ring-amber-300">
-                key not set
-              </span>
+              <VidiBadge tone="amber">key not set</VidiBadge>
             )}
           </div>
 

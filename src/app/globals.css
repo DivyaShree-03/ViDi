@@ -2,12 +2,49 @@
 
 :root {
   color-scheme: light;
+
+  /* Shared ViDi design tokens */
+  --vidi-indigo: #4f46e5;
+  --vidi-indigo-hover: #4338ca;
+  --vidi-indigo-soft: #eef2ff;
+  --vidi-indigo-border: #c7d2fe;
+
+  --vidi-warm: #d97706;
+  --vidi-warm-ink: #78350f;
+  --vidi-warm-soft: #fffbeb;
+  --vidi-warm-border: #fcd34d;
+
+  --vidi-green: #059669;
+  --vidi-green-ink: #065f46;
+  --vidi-green-soft: #ecfdf5;
+  --vidi-green-border: #a7f3d0;
+
+  --vidi-paper: #faf8f4;
+  --vidi-surface: #ffffff;
+  --vidi-ink: #1f2229;
+  --vidi-muted: #4b505b;
+  --vidi-border: #dfd8cb;
+  --vidi-border-strong: #2b2f38;
+
+  /* One shared corner radius, one shadow, one spacing scale, one multilingual font */
+  --vidi-radius: 14px;
+  --vidi-shadow: 0 12px 30px -16px rgba(31, 34, 41, 0.2);
+
+  --vidi-space-1: 8px;
+  --vidi-space-2: 12px;
+  --vidi-space-3: 16px;
+  --vidi-space-4: 24px;
+  --vidi-space-5: 36px;
+  --vidi-space-6: 56px;
+
+  --vidi-font: var(--font-noto-sans), var(--font-noto-sans-tamil),
+    var(--font-noto-sans-devanagari), system-ui, -apple-system, BlinkMacSystemFont,
+    "Segoe UI", Roboto, sans-serif;
 }
 
 body {
   background-color: #f4f5f7;
-  color: #111827;
-  font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto,
-    "Noto Sans Tamil", sans-serif;
+  color: var(--vidi-ink);
+  font-family: var(--vidi-font);
   -webkit-tap-highlight-color: transparent;
 }
