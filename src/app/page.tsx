@@ -3,8 +3,7 @@ import HomeFrontDoor from "@/components/HomeFrontDoor";
 
 export const metadata: Metadata = {
   title: "ViDi · Morning Shift Coverage",
-  description:
-    "When a worker can’t come in, ViDi calmly finds a qualified replacement and shows you who agreed to cover.",
+  description: "Report your absence in Tamil and see who accepts your shift.",
 };
 
 const PRE_HYDRATION_SCRIPT = `

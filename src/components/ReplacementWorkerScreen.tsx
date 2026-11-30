@@ -11,6 +11,7 @@ import {
   XCircle,
 } from "lucide-react";
 import type { ReplacementWorkerState } from "@/lib/types";
+import { isHomeLocale, type HomeLocale } from "@/lib/home-i18n";
 import VidiBadge from "@/components/ui/VidiBadge";
 import VidiButton from "@/components/ui/VidiButton";
 import RoleNav, { type ActiveRoleTab } from "./RoleNav";
@@ -22,6 +23,117 @@ function generateOperationId(): string {
   return `OP-${Date.now()}-${Math.random().toString(36).slice(2, 10)}`;
 }
 
+interface ReplacementCopy {
+  workerScreenLabel: string;
+  preferredLanguagePrefix: string;
+  noOfferTitle: string;
+  noOfferBody: string;
+  refresh: string;
+  offerBadge: string;
+  sampleBadge: string;
+  hoursLabel: string;
+  dateLabel: string;
+  coveringForPrefix: string;
+  accept: string;
+  decline: string;
+  saving: string;
+  acceptedBadge: string;
+  acceptedTitle: string;
+  acceptedNote: string;
+  shiftLabel: string;
+  declinedTitle: string;
+  declinedPrefix: string;
+  resetDemo: string;
+  resetting: string;
+  morningWelding: string;
+}
+
+const REPLACEMENT_COPY: Record<HomeLocale, ReplacementCopy> = {
+  en: {
+    workerScreenLabel: "Worker Screen",
+    preferredLanguagePrefix: "Preferred language",
+    noOfferTitle: "No shift offer right now.",
+    noOfferBody: "Your next offer will appear here.",
+    refresh: "Refresh",
+    offerBadge: "Shift Cover Offer",
+    sampleBadge: "sample transcript",
+    hoursLabel: "Hours",
+    dateLabel: "Date",
+    coveringForPrefix: "Covering for",
+    accept: "Accept",
+    decline: "Decline",
+    saving: "Saving…",
+    acceptedBadge: "Accepted Cover",
+    acceptedTitle: "You are covering this shift",
+    acceptedNote: "Scheduled cover is saved. Arrival still needs its own check-in.",
+    shiftLabel: "Shift",
+    declinedTitle: "Offer Declined",
+    declinedPrefix: "You declined",
+    resetDemo: "Reset Demo",
+    resetting: "Resetting…",
+    morningWelding: "Morning welding",
+  },
+  ta: {
+    workerScreenLabel: "பணியாளர் பக்கம்",
+    preferredLanguagePrefix: "விருப்ப மொழி",
+    noOfferTitle: "இப்போது ஷிப்ட் அழைப்பு எதுவும் இல்லை.",
+    noOfferBody: "உங்கள் அடுத்த அழைப்பு இங்கே தோன்றும்.",
+    refresh: "புதுப்பி",
+    offerBadge: "மாற்று ஷிப்ட் அழைப்பு",
+    sampleBadge: "மாதிரி உரை",
+    hoursLabel: "நேரம்",
+    dateLabel: "தேதி",
+    coveringForPrefix: "பதிலாக",
+    accept: "சம்மதம்",
+    decline: "மறுக்கிறேன்",
+    saving: "சேமிக்கிறது…",
+    acceptedBadge: "சம்மதிக்கப்பட்டது",
+    acceptedTitle: "இந்த ஷிப்டை நீங்கள் ஏற்கிறீர்கள்",
+    acceptedNote: "மாற்று ஷிப்ட் பதிவாகிவிட்டது. வேலைக்கு வரும்போது வருகை பதிவு செய்ய வேண்டும்.",
+    shiftLabel: "ஷிப்ட்",
+    declinedTitle: "அழைப்பு மறுக்கப்பட்டது",
+    declinedPrefix: "நீங்கள் மறுத்தது:",
+    resetDemo: "டெமோவை மீட்டமை",
+    resetting: "மீட்டமைக்கிறது…",
+    morningWelding: "காலை வெல்டிங்",
+  },
+  hi: {
+    workerScreenLabel: "कर्मचारी स्क्रीन",
+    preferredLanguagePrefix: "पसंदीदा भाषा",
+    noOfferTitle: "अभी कोई शिफ्ट प्रस्ताव नहीं है।",
+    noOfferBody: "आपका अगला प्रस्ताव यहाँ दिखेगा।",
+    refresh: "रिफ्रेश",
+    offerBadge: "शिफ्ट कवर प्रस्ताव",
+    sampleBadge: "सैंपल ट्रांसक्रिप्ट",
+    hoursLabel: "समय",
+    dateLabel: "तारीख",
+    coveringForPrefix: "इनकी जगह",
+    accept: "स्वीकार करें",
+    decline: "अस्वीकार करें",
+    saving: "सहेजा जा रहा है…",
+    acceptedBadge: "प्रस्ताव स्वीकृत",
+    acceptedTitle: "आप यह शिफ्ट संभाल रहे हैं",
+    acceptedNote: "कवर सहेजा गया है। आने पर चेक-इन अलग से करना होगा।",
+    shiftLabel: "शिफ्ट",
+    declinedTitle: "प्रस्ताव अस्वीकृत",
+    declinedPrefix: "आपने अस्वीकार किया:",
+    resetDemo: "डेमो रीसेट करें",
+    resetting: "रीसेट हो रहा है…",
+    morningWelding: "सुबह की वेल्डिंग",
+  },
+};
+
+function localizeShiftName(
+  shiftId: string,
+  fallback: string,
+  lang: HomeLocale
+): string {
+  if (shiftId === "S01") {
+    return REPLACEMENT_COPY[lang].morningWelding;
+  }
+  return fallback;
+}
+
 export default function ReplacementWorkerScreen({
   initialState,
   slug,
@@ -30,6 +142,7 @@ export default function ReplacementWorkerScreen({
   slug: string;
 }) {
   const [state, setState] = useState<ReplacementWorkerState>(initialState);
+  const [uiLang, setUiLang] = useState<HomeLocale>("en");
   const [submitting, setSubmitting] = useState<"accept" | "decline" | null>(null);
   const [refreshing, setRefreshing] = useState(false);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
@@ -42,6 +155,17 @@ export default function ReplacementWorkerScreen({
       : state.worker.workerId === "W03"
         ? "arjun"
         : "ravi";
+
+  useEffect(() => {
+    try {
+      const saved = localStorage.getItem("vidi_lang");
+      if (isHomeLocale(saved)) {
+        setUiLang(saved);
+      }
+    } catch {
+      // Ignore storage errors
+    }
+  }, []);
 
   const refreshState = useCallback(
     async (showSpinner = false) => {
@@ -124,11 +248,10 @@ export default function ReplacementWorkerScreen({
 
   const handleResetDemo = async () => {
     setResetting(true);
+    setErrorMsg(null);
     try {
       const res = await fetch("/api/demo/reset", { method: "POST" });
       if (res.ok) {
-        setErrorMsg(null);
-        setPendingOpId(generateOperationId());
         await refreshState(false);
       }
     } finally {
@@ -136,6 +259,7 @@ export default function ReplacementWorkerScreen({
     }
   };
 
+  const copy = REPLACEMENT_COPY[uiLang];
   const offer = state.pendingOffer;
   const covering = state.coveringShift;
   const declinedOffer =
@@ -143,16 +267,36 @@ export default function ReplacementWorkerScreen({
       ? state.latestOffer
       : null;
 
+  const isWorkerLangActiveUi =
+    (state.worker.language === "Hindi" && uiLang === "hi") ||
+    (state.worker.language === "Tamil" && uiLang === "ta");
+
+  const languageBadgeText = isWorkerLangActiveUi
+    ? uiLang === "hi"
+      ? "हिन्दी"
+      : "தமிழ்"
+    : `${copy.preferredLanguagePrefix}: ${state.worker.language}`;
+
+  const coveringForLine = (name: string) =>
+    uiLang === "hi"
+      ? `${name} की जगह`
+      : uiLang === "ta"
+        ? `${name}க்குப் பதிலாக`
+        : `${copy.coveringForPrefix} ${name}`;
+
   return (
-    <main className="mx-auto flex min-h-dvh w-full max-w-md flex-col gap-4 px-4 py-5 pb-10">
+    <main
+      lang={uiLang}
+      className="mx-auto flex min-h-dvh w-full max-w-md flex-col gap-4 px-4 py-5 pb-10 md:max-w-xl"
+    >
       <RoleNav active={activeTab} />
 
       {/* Header */}
       <header className="rounded-2xl bg-white p-4 shadow-sm ring-1 ring-slate-200">
-        <div className="flex items-start justify-between gap-3">
+        <div className="flex flex-wrap items-start justify-between gap-3">
           <div>
             <p className="text-xs font-semibold uppercase tracking-wider text-slate-500">
-              {state.shopName} · Worker Screen
+              {state.shopName} · {copy.workerScreenLabel}
             </p>
             <h1 className="mt-1 text-2xl font-bold text-slate-900">
               {state.worker.displayName}{" "}
@@ -161,23 +305,14 @@ export default function ReplacementWorkerScreen({
               </span>
             </h1>
           </div>
-          <VidiBadge tone="indigo">{state.worker.language}</VidiBadge>
+          <VidiBadge tone="indigo">{languageBadgeText}</VidiBadge>
         </div>
 
-        <div className="mt-3 flex flex-wrap items-center justify-between gap-2 text-xs text-slate-600">
+        <div className="mt-3 flex flex-wrap items-center gap-2 text-xs text-slate-600">
           <span className="inline-flex items-center gap-1.5 rounded-lg bg-slate-100 px-2.5 py-1 font-medium text-slate-700">
             <Calendar className="h-3.5 w-3.5 text-slate-500" />
             {state.demoDateEn}
           </span>
-          <VidiButton
-            variant="secondary"
-            onClick={() => void refreshState(true)}
-            disabled={refreshing}
-            className="min-h-8 px-2.5 py-1 text-xs"
-          >
-            <RefreshCw className={`h-3.5 w-3.5 ${refreshing ? "animate-spin" : ""}`} />
-            Refresh
-          </VidiButton>
         </div>
       </header>
 
@@ -191,20 +326,20 @@ export default function ReplacementWorkerScreen({
         </div>
       )}
 
-      {/* Active Shift Cover Offer */}
-      {offer && (
+      {/* Single predictable offer/status panel */}
+      {offer ? (
         <section
-          aria-label="Shift cover offer"
-          className="rounded-2xl border-2 border-indigo-400 bg-white p-4 shadow-md"
+          aria-label={copy.offerBadge}
+          className="rounded-2xl border-2 border-indigo-400 bg-white p-5 shadow-md"
         >
-          <div className="flex items-center justify-between gap-2">
-            <div className="flex items-center gap-2">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <div className="flex flex-wrap items-center gap-2">
               <VidiBadge tone="indigo" className="uppercase tracking-wider">
-                Shift Cover Offer
+                {copy.offerBadge}
               </VidiBadge>
               {offer.source === "sample" && (
                 <VidiBadge tone="amber" className="text-[10px]">
-                  sample transcript
+                  {copy.sampleBadge}
                 </VidiBadge>
               )}
             </div>
@@ -212,30 +347,27 @@ export default function ReplacementWorkerScreen({
           </div>
 
           <h2 className="mt-3 text-xl font-bold text-slate-900">
-            {offer.shiftLabel}
+            {localizeShiftName(offer.shiftId, offer.shiftLabel, uiLang)}
           </h2>
-          {state.worker.language === "Tamil" && (
-            <p className="text-sm font-medium text-slate-600">{offer.shiftLabelTa}</p>
-          )}
+
+          <p className="mt-1 text-sm font-semibold text-indigo-800">
+            {coveringForLine(offer.absentWorkerName)}
+          </p>
 
           <dl className="mt-3 space-y-2 rounded-xl bg-slate-50 p-3 text-sm ring-1 ring-slate-200">
             <div className="flex items-center justify-between gap-2">
               <dt className="inline-flex items-center gap-1.5 text-slate-500">
-                <Calendar className="h-4 w-4 text-slate-400" />
-                Date
-              </dt>
-              <dd className="font-bold text-slate-900">Monday, {offer.dateDisplay}</dd>
-            </div>
-            <div className="flex items-center justify-between gap-2">
-              <dt className="inline-flex items-center gap-1.5 text-slate-500">
                 <Clock className="h-4 w-4 text-slate-400" />
-                Hours
+                {copy.hoursLabel}
               </dt>
               <dd className="font-bold text-slate-900">{offer.timeRangeLabel}</dd>
             </div>
             <div className="flex items-center justify-between gap-2">
-              <dt className="text-slate-500">Covering for</dt>
-              <dd className="font-semibold text-slate-800">{offer.absentWorkerName}</dd>
+              <dt className="inline-flex items-center gap-1.5 text-slate-500">
+                <Calendar className="h-4 w-4 text-slate-400" />
+                {copy.dateLabel}
+              </dt>
+              <dd className="font-semibold text-slate-900">{offer.dateDisplay}</dd>
             </div>
           </dl>
 
@@ -244,93 +376,116 @@ export default function ReplacementWorkerScreen({
               type="button"
               onClick={() => void handleReply("accept")}
               disabled={submitting !== null}
-              className="min-h-12 rounded-xl bg-emerald-600 px-4 py-3 text-base font-bold text-white shadow-sm hover:bg-emerald-700 active:scale-[0.98] disabled:opacity-60"
+              className="min-h-12 rounded-[var(--vidi-radius)] bg-emerald-600 px-4 py-3 text-base font-bold text-white shadow-sm transition hover:bg-emerald-700 active:scale-[0.98] disabled:opacity-60"
             >
-              {submitting === "accept" ? "Saving…" : "Accept"}
+              {submitting === "accept" ? copy.saving : copy.accept}
             </button>
-            <button
-              type="button"
+            <VidiButton
+              variant="secondary"
               onClick={() => void handleReply("decline")}
               disabled={submitting !== null}
-              className="min-h-12 rounded-xl border-2 border-slate-300 bg-white px-4 py-3 text-base font-bold text-slate-800 hover:bg-slate-50 active:scale-[0.98] disabled:opacity-60"
+              className="min-h-12 w-full text-base font-bold"
             >
-              {submitting === "decline" ? "Saving…" : "Decline"}
-            </button>
+              {submitting === "decline" ? copy.saving : copy.decline}
+            </VidiButton>
           </div>
         </section>
-      )}
-
-      {/* Accepted Cover Receipt (persists on refresh) */}
-      {covering && (
+      ) : covering ? (
         <section
-          aria-label="Accepted cover receipt"
-          className="rounded-2xl border-2 border-emerald-500 bg-emerald-50/70 p-4 shadow-sm"
+          aria-label={copy.acceptedBadge}
+          className="rounded-2xl border-2 border-emerald-500 bg-emerald-50/70 p-5 shadow-sm"
         >
           <div className="flex items-start gap-3">
             <CheckCircle2 className="mt-0.5 h-6 w-6 shrink-0 text-emerald-600" />
             <div className="min-w-0 flex-1">
-              <p className="text-xs font-bold uppercase tracking-wider text-emerald-800">
-                Accepted Cover
-              </p>
-              <h2 className="mt-0.5 text-lg font-bold text-slate-900">
-                You are covering this shift
+              <VidiBadge tone="green">{copy.acceptedBadge}</VidiBadge>
+              <h2 className="mt-2 text-lg font-bold text-slate-900">
+                {copy.acceptedTitle}
               </h2>
-              <p className="mt-1 text-xs text-slate-600">
-                Scheduled cover is saved. Arrival still needs its own check-in.
-              </p>
+              <p className="mt-1 text-xs text-slate-600">{copy.acceptedNote}</p>
 
               <dl className="mt-3 space-y-1.5 rounded-xl bg-white p-3 text-sm ring-1 ring-emerald-200">
                 <div className="flex justify-between gap-2">
-                  <dt className="text-slate-500">Shift</dt>
-                  <dd className="font-semibold text-slate-900">{covering.label}</dd>
+                  <dt className="text-slate-500">{copy.shiftLabel}</dt>
+                  <dd className="font-semibold text-slate-900">
+                    {localizeShiftName(covering.shiftId, covering.label, uiLang)}
+                  </dd>
                 </div>
                 <div className="flex justify-between gap-2">
-                  <dt className="text-slate-500">Date</dt>
-                  <dd className="font-semibold text-slate-900">{covering.dateDisplay}</dd>
+                  <dt className="text-slate-500">{copy.hoursLabel}</dt>
+                  <dd className="font-semibold text-slate-900">
+                    {covering.timeRangeLabel}
+                  </dd>
                 </div>
                 <div className="flex justify-between gap-2">
-                  <dt className="text-slate-500">Hours</dt>
-                  <dd className="font-semibold text-slate-900">{covering.timeRangeLabel}</dd>
+                  <dt className="text-slate-500">{copy.dateLabel}</dt>
+                  <dd className="font-semibold text-slate-900">
+                    {covering.dateDisplay}
+                  </dd>
                 </div>
                 <div className="flex justify-between gap-2">
-                  <dt className="text-slate-500">Covering for</dt>
-                  <dd className="font-semibold text-slate-900">{covering.coveringForName}</dd>
+                  <dt className="text-slate-500">{copy.coveringForPrefix}</dt>
+                  <dd className="font-semibold text-slate-900">
+                    {covering.coveringForName}
+                  </dd>
                 </div>
               </dl>
             </div>
           </div>
         </section>
-      )}
-
-      {/* Declined State (persists on refresh) */}
-      {declinedOffer && (
+      ) : declinedOffer ? (
         <section
-          aria-label="Declined offer status"
-          className="rounded-2xl border border-slate-300 bg-white p-4 shadow-sm"
+          aria-label={copy.declinedTitle}
+          className="rounded-2xl border border-slate-300 bg-white p-5 shadow-sm"
         >
-          <div className="flex items-start gap-3">
-            <XCircle className="mt-0.5 h-5 w-5 shrink-0 text-slate-500" />
-            <div>
-              <h2 className="text-base font-bold text-slate-900">Offer Declined</h2>
-              <p className="mt-1 text-sm text-slate-600">
-                You declined {declinedOffer.shiftLabel} on {declinedOffer.dateDisplay} (
-                {declinedOffer.timeRangeLabel}).
-              </p>
+          <div className="flex items-start justify-between gap-3">
+            <div className="flex items-start gap-3">
+              <XCircle className="mt-0.5 h-5 w-5 shrink-0 text-slate-500" />
+              <div>
+                <h2 className="text-base font-bold text-slate-900">
+                  {copy.declinedTitle}
+                </h2>
+                <p className="mt-1 text-sm text-slate-600">
+                  {copy.declinedPrefix}{" "}
+                  {localizeShiftName(
+                    declinedOffer.shiftId,
+                    declinedOffer.shiftLabel,
+                    uiLang
+                  )}{" "}
+                  ({declinedOffer.timeRangeLabel}).
+                </p>
+              </div>
             </div>
+            <VidiButton
+              variant="secondary"
+              onClick={() => void refreshState(true)}
+              disabled={refreshing}
+              className="shrink-0"
+            >
+              <RefreshCw className={`h-4 w-4 ${refreshing ? "animate-spin" : ""}`} />
+              <span>{copy.refresh}</span>
+            </VidiButton>
           </div>
         </section>
-      )}
-
-      {/* Empty / Idle State */}
-      {!offer && !covering && !declinedOffer && (
-        <section className="rounded-2xl bg-white p-5 text-center shadow-sm ring-1 ring-slate-200">
-          <p className="text-base font-bold text-slate-900">
-            No open shift offer for you right now.
-          </p>
-          <p className="mt-1 text-xs text-slate-500">
-            Skills: {state.worker.skills.join(", ")} · Approved OT this week:{" "}
-            {state.worker.priorOtMinutes} min
-          </p>
+      ) : (
+        <section className="rounded-2xl bg-white p-5 shadow-sm ring-1 ring-slate-200">
+          <div className="flex flex-col items-start justify-between gap-4 sm:flex-row sm:items-center">
+            <div>
+              <h2 className="text-base font-bold text-slate-900">
+                {copy.noOfferTitle}
+              </h2>
+              <p className="mt-1 text-sm text-slate-600">{copy.noOfferBody}</p>
+            </div>
+            <VidiButton
+              variant="secondary"
+              onClick={() => void refreshState(true)}
+              disabled={refreshing}
+              className="w-full shrink-0 sm:w-auto"
+            >
+              <RefreshCw className={`h-4 w-4 ${refreshing ? "animate-spin" : ""}`} />
+              <span>{copy.refresh}</span>
+            </VidiButton>
+          </div>
         </section>
       )}
 
@@ -343,7 +498,7 @@ export default function ReplacementWorkerScreen({
           className="inline-flex items-center gap-1 rounded-lg px-2 py-1 font-medium text-slate-600 hover:bg-slate-200 hover:text-slate-900 disabled:opacity-50"
         >
           <RotateCcw className="h-3.5 w-3.5" />
-          {resetting ? "Resetting…" : "Reset Demo"}
+          {resetting ? copy.resetting : copy.resetDemo}
         </button>
       </footer>
     </main>

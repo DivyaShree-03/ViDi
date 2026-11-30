@@ -17,7 +17,9 @@ import {
 import type { RaviWorkerState, SmokeTrialRecord } from "@/lib/db";
 import type { InterpretedUtterance } from "@/lib/intent/parse";
 import { SAMPLE_TRANSCRIPT } from "@/lib/intent/parse";
+import { isHomeLocale, type HomeLocale } from "@/lib/home-i18n";
 import VidiBadge from "@/components/ui/VidiBadge";
+import VidiButton from "@/components/ui/VidiButton";
 import RoleNav from "./RoleNav";
 import SmokeTestPanel, { type SmokeSelection } from "./SmokeTestPanel";
 
@@ -73,12 +75,74 @@ function formatSeconds(sec: number): string {
   return `${String(mins).padStart(2, "0")}:${String(rem).padStart(2, "0")}`;
 }
 
+const RAVI_CONFIRM_COPY: Record<
+  HomeLocale,
+  {
+    transcriptLabel: string;
+    sampleLabel: string;
+    askAbsence: string;
+    otherReading: string;
+    shiftSummary: string;
+    confirmAbsence: string;
+    saving: string;
+    tryAgain: string;
+    cancel: string;
+    speakPrimary: string;
+    trySample: string;
+    needsKeyNote: string;
+  }
+> = {
+  en: {
+    transcriptLabel: "Transcript",
+    sampleLabel: "sample transcript",
+    askAbsence: "Report this absence?",
+    otherReading: "இந்த விடுப்பைப் பதிவு செய்யலாமா?",
+    shiftSummary: "Morning welding · 30 Nov · 8 AM–noon.",
+    confirmAbsence: "Confirm absence",
+    saving: "Saving…",
+    tryAgain: "Try again",
+    cancel: "Cancel",
+    speakPrimary: "Speak",
+    trySample: "Try sample transcript",
+    needsKeyNote: "Speech key not set. Try the sample transcript.",
+  },
+  ta: {
+    transcriptLabel: "உரை",
+    sampleLabel: "மாதிரி உரை",
+    askAbsence: "இந்த விடுப்பைப் பதிவு செய்யலாமா?",
+    otherReading: "Report this absence?",
+    shiftSummary: "காலை வெல்டிங் · 30 நவ · 8 AM–மதியம் 12.",
+    confirmAbsence: "விடுப்பை உறுதி செய்",
+    saving: "சேமிக்கிறது…",
+    tryAgain: "மீண்டும் முயற்சி",
+    cancel: "ரத்து செய்",
+    speakPrimary: "பேசுங்கள்",
+    trySample: "மாதிரி உரையை முயற்சிக்கவும்",
+    needsKeyNote: "நேரடி குரல் மாற்றத்திற்கு ஸ்பீச் கீ தேவை",
+  },
+  hi: {
+    transcriptLabel: "ट्रांसक्रिप्ट",
+    sampleLabel: "सैंपल ट्रांसक्रिप्ट",
+    askAbsence: "क्या यह छुट्टी दर्ज करें?",
+    otherReading: "இந்த விடுப்பைப் பதிவு செய்யலாமா?",
+    shiftSummary: "सुबह की वेल्डिंग · 30 नव · 8 AM–दोपहर 12.",
+    confirmAbsence: "छुट्टी पक्की करें",
+    saving: "सहेजा जा रहा है…",
+    tryAgain: "फिर से कोशिश करें",
+    cancel: "रद्द करें",
+    speakPrimary: "बोलें",
+    trySample: "सैंपल ट्रांसक्रिप्ट आज़माएँ",
+    needsKeyNote: "लाइव ट्रांसक्रिप्शन के लिए स्पीच की चाहिए",
+  },
+};
+
 export default function RaviWorkerScreen({
   initialState,
 }: {
   initialState: RaviWorkerState;
 }) {
   const [workerState, setWorkerState] = useState<RaviWorkerState>(initialState);
+  const [uiLang, setUiLang] = useState<HomeLocale>("en");
   const [phase, setPhase] = useState<FlowPhase>("idle");
   const [elapsedSec, setElapsedSec] = useState(0);
   const [audioUrl, setAudioUrl] = useState<string | null>(null);
@@ -144,6 +208,17 @@ export default function RaviWorkerScreen({
     window.addEventListener("focus", onFocus);
     return () => window.removeEventListener("focus", onFocus);
   }, [refreshWorkerState]);
+
+  useEffect(() => {
+    try {
+      const saved = localStorage.getItem("vidi_lang");
+      if (isHomeLocale(saved)) {
+        setUiLang(saved);
+      }
+    } catch {
+      // Ignore storage errors
+    }
+  }, []);
 
   useEffect(() => {
     fetch("/api/smoke-trials", { cache: "no-store" })
@@ -581,9 +656,10 @@ export default function RaviWorkerScreen({
 
   const receipt = workerState.receipt;
   const isAbsenceSaved = workerState.attendance?.status === "absent" && receipt !== null;
+  const confirmCopy = RAVI_CONFIRM_COPY[uiLang];
 
   return (
-    <main className="mx-auto flex min-h-dvh w-full max-w-md flex-col gap-4 px-4 py-5 pb-10">
+    <main className="mx-auto flex min-h-dvh w-full max-w-md flex-col gap-4 px-4 py-5 pb-10 lg:max-w-5xl lg:px-8">
       <RoleNav active="ravi" />
       {/* Header: Worker identity, shop, demo date */}
       <header className="rounded-2xl bg-white p-4 shadow-sm ring-1 ring-slate-200">
@@ -611,6 +687,9 @@ export default function RaviWorkerScreen({
         </div>
       </header>
 
+      {/* Desktop split: Assigned shift on the left, recording / confirmation controls beside it with 24px gap */}
+      <div className="grid grid-cols-1 gap-4 lg:grid-cols-2 lg:items-start lg:gap-6">
+      <div className="flex flex-col gap-4">
       {/* Assigned Shift Card */}
       <section
         aria-label="Today's shift"
@@ -751,6 +830,8 @@ export default function RaviWorkerScreen({
       )}
 
       {/* Voice Controls & Sample Transcript Button */}
+      </div>
+      <div className="flex flex-col gap-4">
       {!isAbsenceSaved && (
         <section
           aria-label="Voice reporting controls"
@@ -767,52 +848,92 @@ export default function RaviWorkerScreen({
             )}
           </div>
 
-          <div className="flex items-stretch gap-3">
-            {/* Big Mic Button: tap once to start, tap again to stop */}
-            <button
-              type="button"
-              onClick={handleMicToggle}
-              disabled={phase === "transcribing" || phase === "saving"}
-              aria-pressed={phase === "recording"}
-              className={`flex min-h-24 flex-1 flex-col items-center justify-center gap-1.5 rounded-2xl px-4 py-3 text-center font-bold shadow-sm transition active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-60 ${
-                phase === "recording"
-                  ? "bg-red-600 text-white ring-4 ring-red-200"
-                  : "bg-indigo-600 text-white hover:bg-indigo-700"
-              }`}
-            >
-              {phase === "recording" ? (
-                <>
-                  <span className="inline-flex items-center gap-2">
-                    <Square className="h-6 w-6 fill-current" />
-                    <span className="text-base">நிறுத்து · Tap to Stop</span>
+          {workerState.sttKeyConfigured ? (
+            <div className="flex flex-col gap-3">
+              {/* Primary when key is configured: Speak */}
+              <button
+                type="button"
+                onClick={handleMicToggle}
+                disabled={phase === "transcribing" || phase === "saving"}
+                aria-pressed={phase === "recording"}
+                className={`flex min-h-20 w-full flex-col items-center justify-center gap-1.5 rounded-[var(--vidi-radius)] px-4 py-3 text-center font-bold shadow-sm transition active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-60 ${
+                  phase === "recording"
+                    ? "bg-red-600 text-white ring-4 ring-red-200"
+                    : "bg-[var(--vidi-indigo)] text-white hover:bg-[var(--vidi-indigo-hover)]"
+                }`}
+              >
+                {phase === "recording" ? (
+                  <>
+                    <span className="inline-flex items-center gap-2">
+                      <Square className="h-5 w-5 fill-current" />
+                      <span className="text-base">நிறுத்து · Tap to Stop</span>
+                    </span>
+                    <span className="inline-flex items-center gap-1.5 rounded-full bg-red-700/80 px-2.5 py-0.5 text-xs font-mono">
+                      <span className="h-2 w-2 animate-pulse rounded-full bg-white" />
+                      Recording {formatSeconds(elapsedSec)}
+                    </span>
+                  </>
+                ) : (
+                  <span className="inline-flex items-center gap-2 text-base">
+                    <Mic className="h-5 w-5" />
+                    <span>{confirmCopy.speakPrimary}</span>
                   </span>
-                  <span className="inline-flex items-center gap-1.5 rounded-full bg-red-700/80 px-2.5 py-0.5 text-xs font-mono">
-                    <span className="h-2 w-2 animate-pulse rounded-full bg-white" />
-                    Recording {formatSeconds(elapsedSec)}
-                  </span>
-                </>
-              ) : (
-                <>
-                  <Mic className="h-7 w-7" />
-                  <span className="text-base leading-tight">பேசுங்கள்</span>
-                  <span className="text-xs font-medium text-indigo-100">
-                    Tap once to record
-                  </span>
-                </>
-              )}
-            </button>
+                )}
+              </button>
 
-            {/* Sample Transcript Button beside the mic — always available */}
-            <button
-              type="button"
-              onClick={handleUseSampleTranscript}
-              disabled={phase === "recording" || phase === "transcribing" || phase === "saving"}
-              className="flex min-h-24 w-36 shrink-0 flex-col items-center justify-center gap-1.5 rounded-2xl border-2 border-slate-300 bg-slate-50 px-3 py-3 text-center text-sm font-bold text-slate-800 transition hover:bg-slate-100 active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-50"
-            >
-              <FileText className="h-5 w-5 text-slate-600" />
-              <span className="leading-tight">Use Sample Transcript</span>
-            </button>
-          </div>
+              <VidiButton
+                variant="secondary"
+                onClick={handleUseSampleTranscript}
+                disabled={phase === "recording" || phase === "transcribing" || phase === "saving"}
+                className="w-full"
+              >
+                <FileText className="h-4 w-4" />
+                <span>{confirmCopy.trySample}</span>
+              </VidiButton>
+            </div>
+          ) : (
+            <div className="flex flex-col gap-2.5">
+              {/* Primary when no key: Try sample transcript */}
+              <VidiButton
+                variant="primary"
+                size="lg"
+                onClick={handleUseSampleTranscript}
+                disabled={phase === "recording" || phase === "transcribing" || phase === "saving"}
+                className="w-full"
+              >
+                <FileText className="h-5 w-5" />
+                <span>{confirmCopy.trySample}</span>
+              </VidiButton>
+
+              <p className="text-center text-xs font-medium text-slate-500">
+                {confirmCopy.needsKeyNote}
+              </p>
+
+              <button
+                type="button"
+                onClick={handleMicToggle}
+                disabled={phase === "transcribing" || phase === "saving"}
+                aria-pressed={phase === "recording"}
+                className={`mt-1 inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-[var(--vidi-radius)] border px-4 py-2 text-sm font-semibold transition disabled:cursor-not-allowed disabled:opacity-60 ${
+                  phase === "recording"
+                    ? "border-red-600 bg-red-600 text-white"
+                    : "border-slate-300 bg-white text-slate-700 hover:bg-slate-50"
+                }`}
+              >
+                {phase === "recording" ? (
+                  <>
+                    <Square className="h-4 w-4 fill-current" />
+                    <span>Stop ({formatSeconds(elapsedSec)})</span>
+                  </>
+                ) : (
+                  <>
+                    <Mic className="h-4 w-4" />
+                    <span>{confirmCopy.speakPrimary}</span>
+                  </>
+                )}
+              </button>
+            </div>
+          )}
 
           {phase === "recording" && (
             <div className="mt-3 flex justify-end">
@@ -935,22 +1056,19 @@ export default function RaviWorkerScreen({
           aria-label="Transcript confirmation"
           className="rounded-2xl border-2 border-indigo-200 bg-white p-4 shadow-md"
         >
-          {/* Transcript Header & Label */}
+          {/* Transcript shown once with sample label when applicable */}
           <div className="rounded-xl bg-slate-50 p-3 ring-1 ring-slate-200">
             <div className="flex flex-wrap items-center justify-between gap-2">
-              <span className="text-xs font-bold uppercase tracking-wider text-slate-500">
-                Transcript
+              <span className="text-xs font-semibold text-slate-500">
+                {confirmCopy.transcriptLabel}
               </span>
               {draft.source === "sample" ? (
-                <span className="rounded-full bg-amber-100 px-2.5 py-0.5 text-xs font-bold text-amber-900">
-                  sample transcript
-                </span>
+                <VidiBadge tone="amber">{confirmCopy.sampleLabel}</VidiBadge>
               ) : (
-                <span className="rounded-full bg-indigo-100 px-2.5 py-0.5 text-xs font-semibold text-indigo-800">
+                <VidiBadge tone="indigo">
                   {draft.provider || "sarvam"}
                   {draft.model ? ` · ${draft.model}` : ""}
-                  {typeof draft.elapsedMs === "number" ? ` · ${draft.elapsedMs}ms` : ""}
-                </span>
+                </VidiBadge>
               )}
             </div>
             {draft.switchedFromError && (
@@ -958,30 +1076,38 @@ export default function RaviWorkerScreen({
                 Switched to sample transcript after transcription error.
               </p>
             )}
-            <p className="mt-2 text-base font-semibold text-slate-900 break-words">
+            <p className="mt-2 break-words text-base font-semibold text-slate-900">
               {draft.transcript}
             </p>
           </div>
 
-          {/* Date and Shift summary */}
-          <div className="mt-3 rounded-xl bg-indigo-50/70 p-3 text-sm text-indigo-950 ring-1 ring-indigo-100">
-            <div className="font-bold">
-              November 30, 2026 · Morning Welding (8:00 AM – 12:00 PM)
+          {/* Focused confirmation question + single clear shift line */}
+          {draft.interpretation.polarity === "cannot_come" ? (
+            <div className="mt-4">
+              <h3 className="text-lg font-bold leading-snug text-slate-900">
+                {confirmCopy.askAbsence}
+              </h3>
+              <p className="mt-1 text-sm font-semibold text-indigo-900">
+                {confirmCopy.shiftSummary}
+              </p>
+              <p className="mt-1 text-xs text-slate-500">
+                {confirmCopy.otherReading}
+              </p>
             </div>
-            <div className="mt-0.5 text-xs text-indigo-800">
-              நவம்பர் 30, 2026 · காலை வெல்டிங் ஷிப்ட்
+          ) : (
+            <div className="mt-4">
+              <p className="text-base font-bold leading-snug text-slate-900">
+                {uiLang === "ta"
+                  ? draft.interpretation.tamilPrompt
+                  : draft.interpretation.englishPrompt}
+              </p>
+              <p className="mt-1 text-xs text-slate-500">
+                {uiLang === "ta"
+                  ? draft.interpretation.englishPrompt
+                  : draft.interpretation.tamilPrompt}
+              </p>
             </div>
-          </div>
-
-          {/* Tamil Question */}
-          <div className="mt-4">
-            <p className="text-lg font-bold leading-snug text-slate-900">
-              {draft.interpretation.tamilPrompt}
-            </p>
-            <p className="mt-1 text-sm text-slate-600">
-              {draft.interpretation.englishPrompt}
-            </p>
-          </div>
+          )}
 
           {saveError && (
             <div
@@ -995,33 +1121,34 @@ export default function RaviWorkerScreen({
           {/* Actions depend on interpretation polarity */}
           {draft.interpretation.polarity === "cannot_come" && (
             <div className="mt-4 flex flex-col gap-2.5">
-              <button
-                type="button"
+              <VidiButton
+                variant="primary"
+                size="lg"
                 onClick={handleConfirmAbsence}
                 disabled={phase === "saving"}
-                className="min-h-12 w-full rounded-xl bg-emerald-600 px-4 py-3 text-base font-bold text-white shadow-sm hover:bg-emerald-700 disabled:opacity-60"
+                className="w-full"
               >
                 {phase === "saving"
-                  ? "Saving…"
-                  : "உறுதி செய் · Confirm Absence"}
-              </button>
+                  ? confirmCopy.saving
+                  : confirmCopy.confirmAbsence}
+              </VidiButton>
               <div className="grid grid-cols-2 gap-2.5">
-                <button
-                  type="button"
+                <VidiButton
+                  variant="secondary"
                   onClick={handleTryAgain}
                   disabled={phase === "saving"}
-                  className="min-h-11 rounded-xl border border-slate-300 bg-white px-3 py-2.5 text-sm font-bold text-slate-800 hover:bg-slate-50"
+                  className="w-full"
                 >
-                  மீண்டும் பேசு · Try Again
-                </button>
-                <button
-                  type="button"
+                  {confirmCopy.tryAgain}
+                </VidiButton>
+                <VidiButton
+                  variant="secondary"
                   onClick={handleCancelDraft}
                   disabled={phase === "saving"}
-                  className="min-h-11 rounded-xl border border-slate-300 bg-white px-3 py-2.5 text-sm font-bold text-slate-700 hover:bg-slate-50"
+                  className="w-full"
                 >
-                  ரத்து செய் · Cancel
-                </button>
+                  {confirmCopy.cancel}
+                </VidiButton>
               </div>
             </div>
           )}
@@ -1043,53 +1170,39 @@ export default function RaviWorkerScreen({
                 வர முடியும் · I can come
               </button>
               <div className="grid grid-cols-2 gap-2.5">
-                <button
-                  type="button"
-                  onClick={handleTryAgain}
-                  className="min-h-11 rounded-xl border border-slate-300 bg-white px-3 py-2.5 text-sm font-bold text-slate-800 hover:bg-slate-50"
-                >
-                  மீண்டும் பேசு · Try Again
-                </button>
-                <button
-                  type="button"
-                  onClick={handleCancelDraft}
-                  className="min-h-11 rounded-xl border border-slate-300 bg-white px-3 py-2.5 text-sm font-bold text-slate-700 hover:bg-slate-50"
-                >
-                  ரத்து செய் · Cancel
-                </button>
+                <VidiButton variant="secondary" onClick={handleTryAgain} className="w-full">
+                  {confirmCopy.tryAgain}
+                </VidiButton>
+                <VidiButton variant="secondary" onClick={handleCancelDraft} className="w-full">
+                  {confirmCopy.cancel}
+                </VidiButton>
               </div>
             </div>
           )}
 
           {draft.interpretation.polarity === "can_come" && (
             <div className="mt-4 flex flex-col gap-2.5">
-              <button
-                type="button"
+              <VidiButton
+                variant="primary"
                 onClick={handleCancelDraft}
-                className="min-h-12 w-full rounded-xl bg-indigo-600 px-4 py-3 text-base font-bold text-white hover:bg-indigo-700"
+                className="w-full"
               >
                 சரி · Keep Me Assigned
-              </button>
+              </VidiButton>
               <div className="grid grid-cols-2 gap-2.5">
-                <button
-                  type="button"
-                  onClick={handleTryAgain}
-                  className="min-h-11 rounded-xl border border-slate-300 bg-white px-3 py-2.5 text-sm font-bold text-slate-800 hover:bg-slate-50"
-                >
-                  மீண்டும் பேசு · Try Again
-                </button>
-                <button
-                  type="button"
-                  onClick={handleCancelDraft}
-                  className="min-h-11 rounded-xl border border-slate-300 bg-white px-3 py-2.5 text-sm font-bold text-slate-700 hover:bg-slate-50"
-                >
-                  ரத்து செய் · Cancel
-                </button>
+                <VidiButton variant="secondary" onClick={handleTryAgain} className="w-full">
+                  {confirmCopy.tryAgain}
+                </VidiButton>
+                <VidiButton variant="secondary" onClick={handleCancelDraft} className="w-full">
+                  {confirmCopy.cancel}
+                </VidiButton>
               </div>
             </div>
           )}
         </section>
       )}
+      </div>
+      </div>
 
       <SmokeTestPanel
         open={smokeOpen}
