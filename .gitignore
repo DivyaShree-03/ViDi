@@ -5,5 +5,14 @@ data/
 *.db-wal
 *.db-shm
 .env
-.env.local
-.env.*.local
+.env.*
+!.env.example
+recordings/
+*.wav
+*.webm
+*.mp3
+*.mp4
+*.m4a
+*.ogg
+tsconfig.tsbuildinfo
+.DS_Store

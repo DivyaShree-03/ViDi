@@ -210,12 +210,19 @@ export default function OwnerScreen({
 
               {shift.fillRequest && (
                 <div className="mt-3 space-y-2 border-t border-slate-100 pt-3 text-xs text-slate-600">
-                  <div className="flex items-center justify-between">
-                    <span>
-                      Reported absent:{" "}
-                      <strong className="text-slate-900">
-                        {shift.fillRequest.absentWorkerName}
-                      </strong>
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="flex items-center gap-2">
+                      <span>
+                        Reported absent:{" "}
+                        <strong className="text-slate-900">
+                          {shift.fillRequest.absentWorkerName}
+                        </strong>
+                      </span>
+                      {shift.fillRequest.source === "sample" && (
+                        <span className="rounded-full bg-amber-100 px-2 py-0.5 text-[10px] font-bold text-amber-900">
+                          sample transcript
+                        </span>
+                      )}
                     </span>
                     <span className="font-mono text-[11px] text-slate-500">
                       {shift.fillRequest.requestId}

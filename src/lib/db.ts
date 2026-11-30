@@ -4,9 +4,9 @@ import path from "node:path";
 import crypto from "node:crypto";
 import { DEMO_NOW_ISO, DEMO_SHOP_ID, DEMO_SHOP_NAME, DEMO_TODAY_DATE } from "./clock";
 import { dispatchNextOfferForRequestTx } from "./coverage";
-import type { AbsenceReceipt, RaviWorkerState } from "./types";
+import type { AbsenceReceipt, RaviWorkerState, SmokeTrialRecord } from "./types";
 
-export type { AbsenceReceipt, RaviWorkerState } from "./types";
+export type { AbsenceReceipt, RaviWorkerState, SmokeTrialRecord } from "./types";
 
 const globalForDb = globalThis as unknown as {
   __vidiDb?: DatabaseSync;
@@ -123,6 +123,22 @@ export function initSchema(db: DatabaseSync): void {
       submitted_at TEXT NOT NULL,
       result TEXT NOT NULL,
       receipt TEXT NOT NULL
+    );
+
+    CREATE TABLE IF NOT EXISTS smoke_trials (
+      trial_id TEXT PRIMARY KEY,
+      speaker_label TEXT NOT NULL,
+      setting TEXT NOT NULL CHECK (setting IN ('quiet', 'noisy')),
+      intended TEXT NOT NULL CHECK (intended IN ('cannot_come', 'can_come')),
+      transcript TEXT,
+      detected_polarity TEXT NOT NULL CHECK (detected_polarity IN ('cannot_come', 'can_come', 'unclear', 'failed')),
+      outcome TEXT NOT NULL CHECK (outcome IN ('correct', 'reversed', 'unclear', 'failed')),
+      switched_to_sample INTEGER NOT NULL DEFAULT 0,
+      provider TEXT NOT NULL,
+      model TEXT,
+      elapsed_ms INTEGER,
+      error_message TEXT,
+      created_at TEXT NOT NULL
     );
   `);
 }
@@ -307,11 +323,19 @@ export function getRaviWorkerState(db: DatabaseSync): RaviWorkerState {
     }
   }
 
+  const sttProvider = (process.env.STT_PROVIDER || "sarvam").trim().toLowerCase();
+  const sttKeyConfigured =
+    sttProvider === "wispr"
+      ? Boolean(process.env.WISPR_API_KEY?.trim())
+      : Boolean(process.env.SARVAM_API_KEY?.trim());
+
   return {
     demoDate: DEMO_TODAY_DATE,
     demoDateEn: "Mon, Nov 30, 2026",
     demoDateTa: "நவம்பர் 30, 2026 (திங்கள்)",
     demoClockLabel: "Nov 30, 2026 · 06:30 IST (Demo Day)",
+    sttKeyConfigured,
+    sttProvider,
     shopId: DEMO_SHOP_ID,
     shopName: DEMO_SHOP_NAME,
     worker: {
@@ -548,3 +572,111 @@ export function confirmRaviAbsence(db: DatabaseSync, input: ConfirmAbsenceInput)
     throw err;
   }
 }
+
+export function classifySmokeTrial(
+  intended: "cannot_come" | "can_come",
+  detected: "cannot_come" | "can_come" | "unclear" | "failed"
+): "correct" | "reversed" | "unclear" | "failed" {
+  if (detected === "failed") return "failed";
+  if (detected === "unclear") return "unclear";
+  return detected === intended ? "correct" : "reversed";
+}
+
+function mapSmokeRow(row: {
+  trial_id: string;
+  speaker_label: string;
+  setting: "quiet" | "noisy";
+  intended: "cannot_come" | "can_come";
+  transcript: string | null;
+  detected_polarity: "cannot_come" | "can_come" | "unclear" | "failed";
+  outcome: "correct" | "reversed" | "unclear" | "failed";
+  switched_to_sample: number;
+  provider: string;
+  model: string | null;
+  elapsed_ms: number | null;
+  error_message: string | null;
+  created_at: string;
+}): SmokeTrialRecord {
+  return {
+    trialId: row.trial_id,
+    speakerLabel: row.speaker_label,
+    setting: row.setting,
+    intended: row.intended,
+    transcript: row.transcript,
+    detectedPolarity: row.detected_polarity,
+    outcome: row.outcome,
+    switchedToSample: row.switched_to_sample === 1,
+    provider: row.provider,
+    model: row.model,
+    elapsedMs: row.elapsed_ms,
+    errorMessage: row.error_message,
+    createdAt: row.created_at,
+  };
+}
+
+export function listSmokeTrials(db: DatabaseSync): SmokeTrialRecord[] {
+  const rows = db
+    .prepare("SELECT * FROM smoke_trials ORDER BY created_at ASC")
+    .all() as unknown as Array<Parameters<typeof mapSmokeRow>[0]>;
+  return rows.map(mapSmokeRow);
+}
+
+export function recordSmokeTrial(
+  db: DatabaseSync,
+  input: {
+    speakerLabel: string;
+    setting: "quiet" | "noisy";
+    intended: "cannot_come" | "can_come";
+    transcript: string | null;
+    detectedPolarity: "cannot_come" | "can_come" | "unclear" | "failed";
+    provider: string;
+    model?: string | null;
+    elapsedMs?: number | null;
+    errorMessage?: string | null;
+    switchedToSample?: boolean;
+  }
+): SmokeTrialRecord {
+  const trialId = `TRIAL-${crypto.randomUUID().slice(0, 8).toUpperCase()}`;
+  const outcome = classifySmokeTrial(input.intended, input.detectedPolarity);
+  const createdAt = new Date().toISOString();
+  db.prepare(`
+    INSERT INTO smoke_trials (
+      trial_id, speaker_label, setting, intended, transcript,
+      detected_polarity, outcome, switched_to_sample, provider, model, elapsed_ms, error_message, created_at
+    ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+  `).run(
+    trialId,
+    input.speakerLabel,
+    input.setting,
+    input.intended,
+    input.transcript,
+    input.detectedPolarity,
+    outcome,
+    input.switchedToSample ? 1 : 0,
+    input.provider,
+    input.model ?? null,
+    input.elapsedMs ?? null,
+    input.errorMessage ?? null,
+    createdAt
+  );
+  const row = db
+    .prepare("SELECT * FROM smoke_trials WHERE trial_id = ?")
+    .get(trialId) as unknown as Parameters<typeof mapSmokeRow>[0];
+  return mapSmokeRow(row);
+}
+
+export function markSmokeTrialSwitchedToSample(
+  db: DatabaseSync,
+  trialId: string
+): void {
+  db.prepare("UPDATE smoke_trials SET switched_to_sample = 1 WHERE trial_id = ?").run(trialId);
+}
+
+export function deleteSmokeTrial(db: DatabaseSync, trialId: string): void {
+  db.prepare("DELETE FROM smoke_trials WHERE trial_id = ?").run(trialId);
+}
+
+export function clearSmokeTrials(db: DatabaseSync): void {
+  db.prepare("DELETE FROM smoke_trials").run();
+}
+

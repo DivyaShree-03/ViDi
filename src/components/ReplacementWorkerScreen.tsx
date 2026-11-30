@@ -198,9 +198,16 @@ export default function ReplacementWorkerScreen({
           className="rounded-2xl border-2 border-indigo-400 bg-white p-4 shadow-md"
         >
           <div className="flex items-center justify-between gap-2">
-            <span className="rounded-full bg-indigo-100 px-3 py-1 text-xs font-bold uppercase tracking-wider text-indigo-800">
-              Shift Cover Offer
-            </span>
+            <div className="flex items-center gap-2">
+              <span className="rounded-full bg-indigo-100 px-3 py-1 text-xs font-bold uppercase tracking-wider text-indigo-800">
+                Shift Cover Offer
+              </span>
+              {offer.source === "sample" && (
+                <span className="rounded-full bg-amber-100 px-2.5 py-0.5 text-[10px] font-bold text-amber-900">
+                  sample transcript
+                </span>
+              )}
+            </div>
             <span className="font-mono text-xs text-slate-500">{offer.offerId}</span>
           </div>
 

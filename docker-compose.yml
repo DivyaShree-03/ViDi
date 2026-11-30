@@ -1,0 +1,19 @@
+services:
+  app:
+    build: .
+    ports:
+      - "3000:3000"
+    environment:
+      - NODE_ENV=production
+      - PORT=3000
+      - DATABASE_PATH=/app/data/vidi.db
+      - STT_PROVIDER=${STT_PROVIDER:-sarvam}
+      - SARVAM_API_KEY=${SARVAM_API_KEY:-}
+      - SARVAM_STT_MODEL=${SARVAM_STT_MODEL:-saaras:v4}
+      - SARVAM_STT_MODE=${SARVAM_STT_MODE:-transcribe}
+    volumes:
+      - vidi_data:/app/data
+    restart: unless-stopped
+
+volumes:
+  vidi_data:

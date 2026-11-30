@@ -14,10 +14,11 @@ import {
   UserCheck,
   X,
 } from "lucide-react";
-import type { RaviWorkerState } from "@/lib/db";
+import type { RaviWorkerState, SmokeTrialRecord } from "@/lib/db";
 import type { InterpretedUtterance } from "@/lib/intent/parse";
 import { SAMPLE_TRANSCRIPT } from "@/lib/intent/parse";
 import RoleNav from "./RoleNav";
+import SmokeTestPanel, { type SmokeSelection } from "./SmokeTestPanel";
 
 type FlowPhase =
   | "idle"
@@ -35,6 +36,7 @@ interface TranscriptDraft {
   elapsedMs?: number;
   interpretation: InterpretedUtterance;
   operationId: string;
+  switchedFromError?: boolean;
 }
 
 interface TranscriptionErrorState {
@@ -85,6 +87,14 @@ export default function RaviWorkerScreen({
   const [micError, setMicError] = useState<string | null>(null);
   const [saveError, setSaveError] = useState<string | null>(null);
   const [resetting, setResetting] = useState(false);
+  const [smokeOpen, setSmokeOpen] = useState(false);
+  const [smokeTrials, setSmokeTrials] = useState<SmokeTrialRecord[]>([]);
+  const [smokeSelection, setSmokeSelection] = useState<SmokeSelection>({
+    speakerLabel: "Speaker 1",
+    setting: "quiet",
+    intended: "cannot_come",
+  });
+  const [lastFailedTrialId, setLastFailedTrialId] = useState<string | null>(null);
 
   const mediaRecorderRef = useRef<MediaRecorder | null>(null);
   const streamRef = useRef<MediaStream | null>(null);
@@ -134,10 +144,57 @@ export default function RaviWorkerScreen({
     return () => window.removeEventListener("focus", onFocus);
   }, [refreshWorkerState]);
 
+  useEffect(() => {
+    fetch("/api/smoke-trials", { cache: "no-store" })
+      .then((r) => (r.ok ? r.json() : null))
+      .then((data: { trials?: SmokeTrialRecord[] } | null) => {
+        if (data?.trials) setSmokeTrials(data.trials);
+      })
+      .catch(() => {});
+  }, []);
+
+  const logSmokeTrial = useCallback(
+    async (payload: {
+      transcript: string | null;
+      detectedPolarity: "cannot_come" | "can_come" | "unclear" | "failed";
+      provider: string;
+      model?: string | null;
+      elapsedMs?: number | null;
+      errorMessage?: string | null;
+    }): Promise<string | null> => {
+      if (!smokeOpen) return null;
+      try {
+        const res = await fetch("/api/smoke-trials", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            speakerLabel: smokeSelection.speakerLabel,
+            setting: smokeSelection.setting,
+            intended: smokeSelection.intended,
+            ...payload,
+          }),
+        });
+        if (res.ok) {
+          const data = (await res.json()) as {
+            trial?: SmokeTrialRecord;
+            trials?: SmokeTrialRecord[];
+          };
+          if (data.trials) setSmokeTrials(data.trials);
+          return data.trial?.trialId ?? null;
+        }
+      } catch {
+        // never block primary flow if logging fails
+      }
+      return null;
+    },
+    [smokeOpen, smokeSelection]
+  );
+
   const sendAudioForTranscription = useCallback(async (blob: Blob) => {
     setPhase("transcribing");
     setTxError(null);
     setSaveError(null);
+    setLastFailedTrialId(null);
 
     try {
       const formData = new FormData();
@@ -173,6 +230,13 @@ export default function RaviWorkerScreen({
           operationId: generateOperationId(),
         });
         setPhase("review");
+        void logSmokeTrial({
+          transcript: data.transcript,
+          detectedPolarity: data.interpretation.polarity,
+          provider: data.provider || "sarvam",
+          model: data.model ?? null,
+          elapsedMs: data.elapsedMs ?? null,
+        });
         return;
       }
 
@@ -187,14 +251,31 @@ export default function RaviWorkerScreen({
         provider: data.provider,
       });
       setPhase("error");
+      const failedId = await logSmokeTrial({
+        transcript: null,
+        detectedPolarity: "failed",
+        provider: data.provider || "sarvam",
+        model: data.model ?? null,
+        elapsedMs: data.elapsedMs ?? null,
+        errorMessage: message,
+      });
+      setLastFailedTrialId(failedId);
     } catch {
+      const msg = "Could not reach the server. Please retry or use the sample transcript.";
       setTxError({
         outcome: "provider_error",
-        message: "Could not reach the server. Please retry or use the sample transcript.",
+        message: msg,
       });
       setPhase("error");
+      const failedId = await logSmokeTrial({
+        transcript: null,
+        detectedPolarity: "failed",
+        provider: "sarvam",
+        errorMessage: msg,
+      });
+      setLastFailedTrialId(failedId);
     }
-  }, []);
+  }, [logSmokeTrial]);
 
   const stopTracks = useCallback(() => {
     if (timerRef.current) {
@@ -307,9 +388,24 @@ export default function RaviWorkerScreen({
   };
 
   const handleUseSampleTranscript = async () => {
+    const wasError = phase === "error" || txError !== null;
+    const failedTrialToMark = lastFailedTrialId;
     setMicError(null);
     setTxError(null);
     setSaveError(null);
+    if (failedTrialToMark) {
+      setLastFailedTrialId(null);
+      fetch("/api/smoke-trials", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ action: "mark_sample", trialId: failedTrialToMark }),
+      })
+        .then((r) => (r.ok ? r.json() : null))
+        .then((d: { trials?: SmokeTrialRecord[] } | null) => {
+          if (d?.trials) setSmokeTrials(d.trials);
+        })
+        .catch(() => {});
+    }
     try {
       const res = await fetch("/api/interpret", {
         method: "POST",
@@ -325,6 +421,7 @@ export default function RaviWorkerScreen({
         source: "sample",
         interpretation: data.interpretation,
         operationId: generateOperationId(),
+        switchedFromError: wasError,
       });
       setPhase("review");
     } catch {
@@ -418,6 +515,12 @@ export default function RaviWorkerScreen({
     setDraft(null);
     setTxError(null);
     setSaveError(null);
+    setLastFailedTrialId(null);
+    setAudioBlob(null);
+    setAudioUrl((prev) => {
+      revokeAudioUrl(prev);
+      return null;
+    });
     setPhase("idle");
   };
 
@@ -425,8 +528,31 @@ export default function RaviWorkerScreen({
     setDraft(null);
     setTxError(null);
     setSaveError(null);
+    setLastFailedTrialId(null);
+    setAudioBlob(null);
+    setAudioUrl((prev) => {
+      revokeAudioUrl(prev);
+      return null;
+    });
     setPhase("idle");
     void startRecording();
+  };
+
+  const handleDeleteSmokeTrial = async (trialId: string) => {
+    const res = await fetch(`/api/smoke-trials?trialId=${encodeURIComponent(trialId)}`, {
+      method: "DELETE",
+    });
+    if (res.ok) {
+      const data = (await res.json()) as { trials?: SmokeTrialRecord[] };
+      if (data.trials) setSmokeTrials(data.trials);
+    }
+  };
+
+  const handleClearSmokeTrials = async () => {
+    const res = await fetch("/api/smoke-trials", { method: "DELETE" });
+    if (res.ok) {
+      setSmokeTrials([]);
+    }
   };
 
   const handleResetDemo = async () => {
@@ -633,6 +759,21 @@ export default function RaviWorkerScreen({
           aria-label="Voice reporting controls"
           className="rounded-2xl bg-white p-4 shadow-sm ring-1 ring-slate-200"
         >
+          <div className="mb-3 flex items-center justify-between gap-2 text-xs">
+            <span className="font-semibold text-slate-600">
+              Voice input ({workerState.sttProvider === "wispr" ? "Wispr" : "Sarvam"})
+            </span>
+            {workerState.sttKeyConfigured ? (
+              <span className="rounded-full bg-emerald-50 px-2.5 py-0.5 font-semibold text-emerald-700 ring-1 ring-emerald-200">
+                Key configured
+              </span>
+            ) : (
+              <span className="rounded-full bg-amber-100 px-2.5 py-0.5 font-bold text-amber-900 ring-1 ring-amber-300">
+                key not set
+              </span>
+            )}
+          </div>
+
           <div className="flex items-stretch gap-3">
             {/* Big Mic Button: tap once to start, tap again to stop */}
             <button
@@ -819,6 +960,11 @@ export default function RaviWorkerScreen({
                 </span>
               )}
             </div>
+            {draft.switchedFromError && (
+              <p className="mt-1.5 text-xs font-semibold text-amber-800">
+                Switched to sample transcript after transcription error.
+              </p>
+            )}
             <p className="mt-2 text-base font-semibold text-slate-900 break-words">
               {draft.transcript}
             </p>
@@ -951,6 +1097,16 @@ export default function RaviWorkerScreen({
           )}
         </section>
       )}
+
+      <SmokeTestPanel
+        open={smokeOpen}
+        onToggle={() => setSmokeOpen((prev) => !prev)}
+        selection={smokeSelection}
+        onSelectionChange={setSmokeSelection}
+        trials={smokeTrials}
+        onDeleteTrial={(id) => void handleDeleteSmokeTrial(id)}
+        onClearTrials={() => void handleClearSmokeTrials()}
+      />
 
       {/* Footer: Demo clock label + explicit demo reset for repeated tests */}
       <footer className="mt-auto flex items-center justify-between gap-2 px-1 pt-2 text-xs text-slate-500">

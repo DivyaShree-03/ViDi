@@ -37,6 +37,8 @@ export interface RaviWorkerState {
   demoDateEn: string;
   demoDateTa: string;
   demoClockLabel: string;
+  sttKeyConfigured: boolean;
+  sttProvider: string;
   shopId: string;
   shopName: string;
   worker: {
@@ -94,6 +96,7 @@ export interface CandidateOfferSummary {
   expiresAt: string;
   answeredAt: string | null;
   state: "pending" | "accepted" | "declined" | "expired" | "invalidated";
+  source?: "sample" | "sarvam" | "wispr" | "clarified" | null;
 }
 
 export interface ReplacementWorkerState {
@@ -149,6 +152,7 @@ export interface OwnerShiftRow {
     pendingCandidateId: string | null;
     pendingCandidateName: string | null;
     attemptsCount: number;
+    source?: "sample" | "sarvam" | "wispr" | "clarified" | null;
   } | null;
   offers: Array<{
     offerId: string;
@@ -159,6 +163,22 @@ export interface OwnerShiftRow {
     offeredAt: string;
     answeredAt: string | null;
   }>;
+}
+
+export interface SmokeTrialRecord {
+  trialId: string;
+  speakerLabel: string;
+  setting: "quiet" | "noisy";
+  intended: "cannot_come" | "can_come";
+  transcript: string | null;
+  detectedPolarity: "cannot_come" | "can_come" | "unclear" | "failed";
+  outcome: "correct" | "reversed" | "unclear" | "failed";
+  switchedToSample: boolean;
+  provider: string;
+  model: string | null;
+  elapsedMs: number | null;
+  errorMessage: string | null;
+  createdAt: string;
 }
 
 export interface OwnerRosterWorker {

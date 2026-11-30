@@ -1,6 +1,15 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { openDatabase, getRaviWorkerState, confirmRaviAbsence, resetDemoDatabase } from "./db";
+import {
+  openDatabase,
+  getRaviWorkerState,
+  confirmRaviAbsence,
+  resetDemoDatabase,
+  recordSmokeTrial,
+  listSmokeTrials,
+  markSmokeTrialSwitchedToSample,
+  clearSmokeTrials,
+} from "./db";
 
 test("first-run seed creates Ravi and Morning welding shift on Nov 30, 2026", () => {
   const db = openDatabase(":memory:");
@@ -127,4 +136,57 @@ test("resetDemoDatabase restores Ravi's initial assigned shift", () => {
   assert.equal(resetState.counts.absences, 0);
   assert.equal(resetState.counts.openShifts, 0);
   assert.equal(resetState.receipt, null);
+});
+
+test("smoke trials track quiet vs noisy counts, reversals, unclear, and sample fallback", () => {
+  const db = openDatabase(":memory:");
+
+  const t1 = recordSmokeTrial(db, {
+    speakerLabel: "Speaker 1",
+    setting: "quiet",
+    intended: "cannot_come",
+    transcript: "இன்னிக்கு காலை ஷிப்டுக்கு வர முடியாது",
+    detectedPolarity: "cannot_come",
+    provider: "sarvam",
+  });
+  assert.equal(t1.outcome, "correct");
+
+  const t2 = recordSmokeTrial(db, {
+    speakerLabel: "Speaker 1",
+    setting: "noisy",
+    intended: "cannot_come",
+    transcript: "இன்னிக்கு காலை ஷிப்டுக்கு வர முடியும்",
+    detectedPolarity: "can_come",
+    provider: "sarvam",
+  });
+  assert.equal(t2.outcome, "reversed");
+
+  const t3 = recordSmokeTrial(db, {
+    speakerLabel: "Speaker 2",
+    setting: "noisy",
+    intended: "can_come",
+    transcript: "காலை ஷிப்ட்",
+    detectedPolarity: "unclear",
+    provider: "sarvam",
+  });
+  assert.equal(t3.outcome, "unclear");
+
+  const t4 = recordSmokeTrial(db, {
+    speakerLabel: "Speaker 3",
+    setting: "noisy",
+    intended: "cannot_come",
+    transcript: null,
+    detectedPolarity: "failed",
+    provider: "sarvam",
+    errorMessage: "Timeout",
+  });
+  assert.equal(t4.outcome, "failed");
+  markSmokeTrialSwitchedToSample(db, t4.trialId);
+
+  const trials = listSmokeTrials(db);
+  assert.equal(trials.length, 4);
+  assert.equal(trials[3].switchedToSample, true);
+
+  clearSmokeTrials(db);
+  assert.equal(listSmokeTrials(db).length, 0);
 });

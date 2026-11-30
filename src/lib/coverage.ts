@@ -713,6 +713,26 @@ export function getReplacementWorkerState(
     .get(workerId) as WorkerRow | undefined;
   if (!worker) return null;
 
+  const opSourceRow = db
+    .prepare(`
+      SELECT o.receipt
+      FROM operations o
+      WHERE o.kind = 'report_absence' AND o.result = 'confirmed'
+      ORDER BY o.submitted_at DESC
+      LIMIT 1
+    `)
+    .get() as { receipt: string } | undefined;
+
+  let latestAbsenceSource: CandidateOfferSummary["source"] = null;
+  if (opSourceRow?.receipt) {
+    try {
+      const parsed = JSON.parse(opSourceRow.receipt) as { source?: CandidateOfferSummary["source"] };
+      latestAbsenceSource = parsed.source ?? null;
+    } catch {
+      latestAbsenceSource = null;
+    }
+  }
+
   const mapOfferRow = (row: {
     offer_id: string;
     request_id: string;
@@ -746,6 +766,7 @@ export function getReplacementWorkerState(
     expiresAt: row.expires_at,
     answeredAt: row.answered_at,
     state: row.state,
+    source: latestAbsenceSource,
   });
 
   const offerSql = `
@@ -979,6 +1000,26 @@ export function getOwnerDashboardState(db: DatabaseSync): OwnerDashboardState {
         }>)
       : [];
 
+    const absOp = fr
+      ? (db
+          .prepare(`
+            SELECT receipt FROM operations
+            WHERE actor_id = ? AND target_id = ? AND kind = 'report_absence' AND result = 'confirmed'
+            ORDER BY submitted_at DESC
+            LIMIT 1
+          `)
+          .get(fr.absent_worker_id, s.shift_id) as { receipt: string } | undefined)
+      : undefined;
+
+    let absSource: "sample" | "sarvam" | "wispr" | "clarified" | null = null;
+    if (absOp?.receipt) {
+      try {
+        absSource = (JSON.parse(absOp.receipt) as { source?: typeof absSource }).source ?? null;
+      } catch {
+        absSource = null;
+      }
+    }
+
     const pendingOffer = offers.find((o) => o.state === "pending") ?? null;
     const fillRequestSummary = fr
       ? {
@@ -989,6 +1030,7 @@ export function getOwnerDashboardState(db: DatabaseSync): OwnerDashboardState {
           pendingCandidateId: pendingOffer?.candidate_id ?? null,
           pendingCandidateName: pendingOffer?.candidate_name ?? null,
           attemptsCount: offers.length,
+          source: absSource,
         }
       : null;
 
