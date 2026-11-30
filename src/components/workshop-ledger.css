@@ -1,0 +1,206 @@
+.wl-root {
+  --wl-paper: #f7f4ed;
+  --wl-card: #ffffff;
+  --wl-charcoal: #1f2229;
+  --wl-muted: #4b505b;
+  --wl-rule: #d5ccba;
+  --wl-rule-strong: #2b2f38;
+  --wl-border: #ddd6c7;
+  --wl-border-hover: #a59b87;
+  --wl-indigo: #4f46e5;
+  --wl-indigo-hover: #4338ca;
+
+  min-height: 100dvh;
+  background-color: var(--wl-paper);
+  color: var(--wl-charcoal);
+  font-family: var(--font-noto-sans), var(--font-noto-sans-tamil),
+    var(--font-noto-sans-devanagari), system-ui, -apple-system, BlinkMacSystemFont,
+    "Segoe UI", sans-serif;
+  font-size: 16px;
+  line-height: 1.65;
+}
+
+.wl-root :is(a, button):focus-visible {
+  outline: 2px solid var(--wl-indigo);
+  outline-offset: 2px;
+}
+
+.wl-transition {
+  transition-property: background-color, border-color, color, opacity;
+  transition-duration: 160ms;
+  transition-timing-function: ease;
+}
+
+/* Distinctive printed shift-sheet detail: wordmark set against a fine horizontal rule */
+.wl-wordmark-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+}
+
+.wl-wordmark {
+  font-size: 22px;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  line-height: 1.2;
+  color: var(--wl-charcoal);
+  flex-shrink: 0;
+}
+
+.wl-header-rule {
+  height: 1px;
+  flex: 1 1 20px;
+  min-width: 16px;
+  background-color: var(--wl-rule-strong);
+  opacity: 0.28;
+}
+
+/* Headline scale: 36px phones, 52px desktop, generous line height for Tamil & Devanagari marks */
+.wl-headline {
+  font-size: 36px;
+  font-weight: 700;
+  line-height: 1.28;
+  letter-spacing: -0.015em;
+  color: var(--wl-charcoal);
+  overflow-wrap: break-word;
+}
+
+@media (min-width: 768px) {
+  .wl-headline {
+    font-size: 52px;
+    line-height: 1.22;
+  }
+}
+
+.wl-lead {
+  font-size: 16px;
+  line-height: 1.65;
+  color: var(--wl-muted);
+}
+
+.wl-cta-primary {
+  background-color: var(--wl-indigo);
+  color: #ffffff;
+  min-height: 48px;
+  transition: background-color 160ms ease, opacity 160ms ease;
+}
+
+.wl-cta-primary:hover {
+  background-color: var(--wl-indigo-hover);
+}
+
+.wl-shortcut {
+  border: 1px solid var(--wl-border);
+  background-color: rgba(255, 255, 255, 0.78);
+  color: var(--wl-charcoal);
+  min-height: 44px;
+  transition: background-color 160ms ease, border-color 160ms ease;
+}
+
+.wl-shortcut:hover {
+  background-color: var(--wl-card);
+  border-color: var(--wl-border-hover);
+}
+
+.wl-card {
+  border: 1px solid var(--wl-border);
+  background-color: var(--wl-card);
+  padding: 16px;
+  border-radius: 12px;
+}
+
+/* Splash intro overlay */
+.wl-splash {
+  position: fixed;
+  inset: 0;
+  z-index: 50;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  background-color: var(--wl-paper);
+  color: var(--wl-charcoal);
+  padding: 20px;
+  opacity: 1;
+  transition: opacity 160ms ease;
+}
+
+.wl-splash[data-exiting="true"] {
+  opacity: 0;
+  pointer-events: none;
+}
+
+.wl-splash-rule {
+  height: 1px;
+  width: 100%;
+  background-color: var(--wl-rule-strong);
+  transform-origin: left center;
+  transform: scaleX(0);
+  animation: wl-rule-draw 550ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+.wl-splash-wordmark {
+  opacity: 0;
+  transform: translateY(4px);
+  animation: wl-wordmark-fade 420ms ease-out 220ms forwards;
+}
+
+.wl-splash-skip {
+  min-height: 44px;
+  min-width: 44px;
+  border: 1px solid var(--wl-border-hover);
+  background-color: var(--wl-card);
+  color: var(--wl-charcoal);
+  opacity: 1;
+  transition: background-color 160ms ease, border-color 160ms ease;
+}
+
+.wl-splash-skip:hover {
+  border-color: var(--wl-rule-strong);
+}
+
+@keyframes wl-rule-draw {
+  from {
+    transform: scaleX(0);
+  }
+  to {
+    transform: scaleX(1);
+  }
+}
+
+@keyframes wl-wordmark-fade {
+  from {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* Pre-hydration & reduced-motion guards */
+html[data-vidi-skip-splash="1"] .wl-splash {
+  display: none !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .wl-splash {
+    display: none !important;
+  }
+
+  .wl-splash-rule,
+  .wl-splash-wordmark {
+    animation: none !important;
+    transform: none !important;
+    opacity: 1 !important;
+  }
+
+  .wl-transition,
+  .wl-cta-primary,
+  .wl-shortcut,
+  .wl-splash-skip {
+    transition: none !important;
+  }
+}
+

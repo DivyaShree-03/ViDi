@@ -3,7 +3,7 @@ import Link from "next/link";
 export type ActiveRoleTab = "ravi" | "meena" | "arjun" | "owner";
 
 const TABS: Array<{ key: ActiveRoleTab; label: string; href: string }> = [
-  { key: "ravi", label: "Ravi", href: "/" },
+  { key: "ravi", label: "Ravi", href: "/worker/ravi" },
   { key: "meena", label: "Meena", href: "/worker/meena" },
   { key: "arjun", label: "Arjun", href: "/worker/arjun" },
   { key: "owner", label: "Owner", href: "/owner" },

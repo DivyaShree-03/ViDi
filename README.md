@@ -19,14 +19,15 @@ Open **`http://localhost:3000`** in your browser.
 
 ## Session URLs (Open in Separate Tabs)
 
-- **Ravi (Worker)**: `http://localhost:3000/`
+- **Home (Front Door)**: `http://localhost:3000/`
+- **Ravi (Worker)**: `http://localhost:3000/worker/ravi`
 - **Meena (Replacement)**: `http://localhost:3000/worker/meena`
 - **Arjun (Replacement)**: `http://localhost:3000/worker/arjun`
 - **Owner**: `http://localhost:3000/owner`
 
 ## Trying the Demo Without a Key
 
-1. Open `http://localhost:3000/`. Notice the **`key not set`** badge beside the mic and the **Use Sample Transcript** button next to the mic.
+1. Open `http://localhost:3000/` and tap **Start the demo** (or go directly to `http://localhost:3000/worker/ravi`). Notice the **`key not set`** badge beside the mic and the **Use Sample Transcript** button next to the mic.
 2. Tap **Use Sample Transcript**. It shows `"iniki kalai shiftuk varamudiyaathu"` labeled **`sample transcript`** and asks Ravi in Tamil to confirm reporting absent for **Morning welding** on **Nov 30, 2026**.
 3. Tap **Cancel** first to verify nothing is saved (`Absences recorded: 0`, `Open shifts: 0`, Ravi still assigned).
 4. Tap **Use Sample Transcript** again and tap **Confirm Absence**. Ravi gets a persistent receipt (`Absences recorded: 1`, `Open shifts: 1`).
@@ -49,7 +50,7 @@ Open **`http://localhost:3000`** in your browser.
    docker compose up -d --build
    ```
 4. Click **Reset Demo** if you ran the sample flow earlier.
-5. On `http://localhost:3000/`, tap the mic button once to start recording (`பேசுங்கள்`), watch the recording timer, and tap again to stop (`நிறுத்து`). You can play back your clip, review the Sarvam transcript, and confirm, clarify, retry, or cancel.
+5. On `http://localhost:3000/worker/ravi`, tap the mic button once to start recording (`பேசுங்கள்`), watch the recording timer, and tap again to stop (`நிறுத்து`). You can play back your clip, review the Sarvam transcript, and confirm, clarify, retry, or cancel.
 
 > **Mobile note:** Browser microphone capture (`getUserMedia`) requires `localhost` or HTTPS. When opening from a phone over a network IP, use HTTPS or tap **Use Sample Transcript**.
 
