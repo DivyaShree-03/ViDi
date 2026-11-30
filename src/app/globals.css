@@ -4,31 +4,40 @@
   color-scheme: light;
 
   /* Shared ViDi design tokens */
-  --vidi-indigo: #4f46e5;
-  --vidi-indigo-hover: #4338ca;
-  --vidi-indigo-soft: #eef2ff;
-  --vidi-indigo-border: #c7d2fe;
-
-  --vidi-warm: #d97706;
-  --vidi-warm-ink: #78350f;
-  --vidi-warm-soft: #fffbeb;
-  --vidi-warm-border: #fcd34d;
-
-  --vidi-green: #059669;
-  --vidi-green-ink: #065f46;
-  --vidi-green-soft: #ecfdf5;
-  --vidi-green-border: #a7f3d0;
-
-  --vidi-paper: #faf8f4;
+  --vidi-paper: #faf8f5;
   --vidi-surface: #ffffff;
-  --vidi-ink: #1f2229;
-  --vidi-muted: #4b505b;
-  --vidi-border: #dfd8cb;
-  --vidi-border-strong: #2b2f38;
+  --vidi-ink: #24262b;
+  --vidi-muted: #555b65;
+  --vidi-border: #d9d6cf;
+  --vidi-border-strong: #24262b;
+
+  --vidi-indigo: #493acc;
+  --vidi-indigo-hover: #3d30ad;
+  --vidi-indigo-soft: #eeedff;
+  --vidi-indigo-border: #d5d2ff;
+  --vidi-focus: #4f46e5;
+
+  /* Semantic status tints (applied to status labels, not whole cards) */
+  --vidi-warm: #774500;
+  --vidi-warm-ink: #774500;
+  --vidi-warm-soft: #fff1d6;
+  --vidi-warm-border: #f3d79b;
+
+  --vidi-green: #166047;
+  --vidi-green-ink: #166047;
+  --vidi-green-soft: #e5f4ec;
+  --vidi-green-border: #bfe3cf;
+
+  --vidi-red: #9a302f;
+  --vidi-red-ink: #9a302f;
+  --vidi-red-soft: #fcedec;
+  --vidi-red-border: #f0c6c4;
+
+  --vidi-slate-soft: #f2f0ec;
 
   /* One shared corner radius, one shadow, one spacing scale, one multilingual font */
   --vidi-radius: 14px;
-  --vidi-shadow: 0 12px 30px -16px rgba(31, 34, 41, 0.2);
+  --vidi-shadow: 0 12px 30px -16px rgba(36, 38, 43, 0.18);
 
   --vidi-space-1: 8px;
   --vidi-space-2: 12px;
@@ -43,8 +52,13 @@
 }
 
 body {
-  background-color: #f4f5f7;
+  background-color: var(--vidi-paper);
   color: var(--vidi-ink);
   font-family: var(--vidi-font);
   -webkit-tap-highlight-color: transparent;
+}
+
+:is(a, button, select):focus-visible {
+  outline: 2px solid var(--vidi-focus);
+  outline-offset: 2px;
 }

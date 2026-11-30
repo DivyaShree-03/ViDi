@@ -1,16 +1,18 @@
 import React from "react";
 
-export type VidiBadgeTone = "indigo" | "amber" | "green" | "neutral";
+export type VidiBadgeTone = "indigo" | "amber" | "green" | "red" | "neutral";
 
 const TONE_CLASSES: Record<VidiBadgeTone, string> = {
   indigo:
-    "bg-[var(--vidi-indigo-soft)] text-[var(--vidi-indigo)] border-[var(--vidi-indigo-border)]",
+    "bg-[#EEEDFF] text-[#493ACC] border-[#D5D2FF]",
   amber:
-    "bg-[var(--vidi-warm-soft)] text-[var(--vidi-warm-ink)] border-[var(--vidi-warm-border)]",
+    "bg-[#FFF1D6] text-[#774500] border-[#F3D79B]",
   green:
-    "bg-[var(--vidi-green-soft)] text-[var(--vidi-green-ink)] border-[var(--vidi-green-border)]",
+    "bg-[#E5F4EC] text-[#166047] border-[#BFE3CF]",
+  red:
+    "bg-[#FCEDEC] text-[#9A302F] border-[#F0C6C4]",
   neutral:
-    "bg-slate-100 text-slate-700 border-slate-200",
+    "bg-[#F2F0EC] text-[#555B65] border-[#D9D6CF]",
 };
 
 export interface VidiBadgeProps {
@@ -38,4 +40,3 @@ export default function VidiBadge({
     </span>
   );
 }
-

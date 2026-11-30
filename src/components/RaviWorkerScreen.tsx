@@ -662,26 +662,26 @@ export default function RaviWorkerScreen({
     <main className="mx-auto flex min-h-dvh w-full max-w-md flex-col gap-4 px-4 py-5 pb-10 lg:max-w-5xl lg:px-8">
       <RoleNav active="ravi" />
       {/* Header: Worker identity, shop, demo date */}
-      <header className="rounded-2xl bg-white p-4 shadow-sm ring-1 ring-slate-200">
+      <header className="rounded-2xl border border-[#D9D6CF] bg-white p-4 shadow-sm">
         <div className="flex items-start justify-between gap-3">
           <div>
-            <p className="text-xs font-semibold uppercase tracking-wider text-slate-500">
+            <p className="text-xs font-semibold uppercase tracking-wider text-[#555B65]">
               {workerState.shopName} · Worker Screen
             </p>
-            <h1 className="mt-1 text-2xl font-bold text-slate-900">
+            <h1 className="mt-1 text-2xl font-bold text-[#24262B]">
               {workerState.worker.displayName}{" "}
-              <span className="text-lg font-medium text-slate-500">(ரவி)</span>
+              <span className="text-lg font-medium text-[#555B65]">(ரவி)</span>
             </h1>
           </div>
-          <VidiBadge tone="indigo">தமிழ் · Tamil</VidiBadge>
+          <VidiBadge tone="neutral">தமிழ் · Tamil</VidiBadge>
         </div>
 
-        <div className="mt-3 flex flex-wrap items-center gap-2 text-xs text-slate-600">
-          <span className="inline-flex items-center gap-1.5 rounded-lg bg-slate-100 px-2.5 py-1 font-medium text-slate-700">
-            <Calendar className="h-3.5 w-3.5 text-slate-500" />
+        <div className="mt-3 flex flex-wrap items-center gap-2 text-xs text-[#555B65]">
+          <span className="inline-flex items-center gap-1.5 rounded-lg bg-[#FAF8F5] px-2.5 py-1 font-medium text-[#555B65] ring-1 ring-[#D9D6CF]">
+            <Calendar className="h-3.5 w-3.5 text-[#555B65]" />
             Today (Demo): {workerState.demoDateEn}
           </span>
-          <span className="inline-flex items-center gap-1 rounded-lg bg-slate-100 px-2.5 py-1 font-medium text-slate-700">
+          <span className="inline-flex items-center gap-1 rounded-lg bg-[#FAF8F5] px-2.5 py-1 font-medium text-[#555B65] ring-1 ring-[#D9D6CF]">
             {workerState.demoDateTa}
           </span>
         </div>
@@ -693,22 +693,22 @@ export default function RaviWorkerScreen({
       {/* Assigned Shift Card */}
       <section
         aria-label="Today's shift"
-        className="rounded-2xl bg-white p-4 shadow-sm ring-1 ring-slate-200"
+        className="rounded-2xl border border-[#D9D6CF] bg-white p-4 shadow-sm"
       >
         <div className="flex items-start justify-between gap-2">
           <div>
-            <p className="text-xs font-semibold uppercase tracking-wider text-slate-500">
+            <p className="text-xs font-semibold uppercase tracking-wider text-[#555B65]">
               Assigned Shift · {workerState.shift.shiftId}
             </p>
-            <h2 className="mt-1 text-xl font-bold text-slate-900">
+            <h2 className="mt-1 text-xl font-bold text-[#24262B]">
               {workerState.shift.label}
             </h2>
-            <p className="text-sm font-medium text-slate-600">
+            <p className="text-sm font-medium text-[#555B65]">
               {workerState.shift.labelTa}
             </p>
           </div>
           {workerState.shift.isAssignedToRavi ? (
-            <VidiBadge tone="green">
+            <VidiBadge tone="neutral">
               <UserCheck className="h-3.5 w-3.5" />
               Assigned to Ravi
             </VidiBadge>
@@ -717,79 +717,93 @@ export default function RaviWorkerScreen({
               Covered by {workerState.shift.assignedWorkerName}
             </VidiBadge>
           ) : (
-            <VidiBadge tone="amber">Open for Cover</VidiBadge>
+            <VidiBadge tone="amber">Open for cover</VidiBadge>
           )}
         </div>
 
-        <div className="mt-3 flex flex-wrap items-center gap-3 border-t border-slate-100 pt-3 text-sm text-slate-700">
+        <div className="mt-3 flex flex-wrap items-center gap-3 border-t border-[#D9D6CF]/70 pt-3 text-sm text-[#555B65]">
           <span className="inline-flex items-center gap-1.5 font-medium">
-            <Calendar className="h-4 w-4 text-slate-400" />
+            <Calendar className="h-4 w-4 text-[#555B65]" />
             Nov 30, 2026
           </span>
           <span className="inline-flex items-center gap-1.5 font-medium">
-            <Clock className="h-4 w-4 text-slate-400" />
+            <Clock className="h-4 w-4 text-[#555B65]" />
             {workerState.shift.timeRangeLabel}
           </span>
         </div>
 
         {/* Live DB counts for immediate verification */}
-        <div className="mt-3 flex items-center justify-between rounded-xl bg-slate-50 px-3 py-2 text-xs font-medium text-slate-600">
+        <div className="mt-3 flex items-center justify-between rounded-xl bg-[#FAF8F5] px-3 py-2 text-xs font-medium text-[#555B65]">
           <span>
             Absences recorded:{" "}
-            <strong className="text-slate-900">{workerState.counts.absences}</strong>
+            <strong className="text-[#24262B]">{workerState.counts.absences}</strong>
           </span>
           <span>
             Open shifts:{" "}
-            <strong className="text-slate-900">{workerState.counts.openShifts}</strong>
+            <strong
+              className={
+                workerState.counts.openShifts > 0
+                  ? "text-[#774500]"
+                  : "text-[#24262B]"
+              }
+            >
+              {workerState.counts.openShifts}
+            </strong>
           </span>
         </div>
       </section>
 
-      {/* Committed Absence Receipt (persists across tabs and page refresh) */}
+      {/* Committed Absence Receipt (white card, semantic status badge only) */}
       {isAbsenceSaved && receipt && (
         <section
           aria-label="Confirmed absence receipt"
-          className="rounded-2xl border-2 border-emerald-500 bg-emerald-50/70 p-4 shadow-sm"
+          className="rounded-2xl border border-[#D9D6CF] bg-white p-4 shadow-sm"
         >
           <div className="flex items-start gap-3">
-            <CheckCircle2 className="mt-0.5 h-6 w-6 shrink-0 text-emerald-600" />
+            <CheckCircle2 className="mt-0.5 h-5 w-5 shrink-0 text-[#24262B]" />
             <div className="min-w-0 flex-1">
-              <p className="text-xs font-bold uppercase tracking-wider text-emerald-800">
-                Receipt · விடுப்பு பதிவு செய்யப்பட்டது
-              </p>
-              <h3 className="mt-0.5 text-lg font-bold text-slate-900">
+              <div className="flex flex-wrap items-center gap-2">
+                {workerState.shift.assignedWorkerName ? (
+                  <VidiBadge tone="green">
+                    Covered by {workerState.shift.assignedWorkerName}
+                  </VidiBadge>
+                ) : (
+                  <VidiBadge tone="amber">Open for cover</VidiBadge>
+                )}
+              </div>
+              <h3 className="mt-2 text-lg font-bold text-[#24262B]">
                 Absence Saved &amp; Shift Open for Cover
               </h3>
-              <p className="mt-1 text-sm text-slate-700">
+              <p className="mt-1 text-sm text-[#555B65]">
                 நவம்பர் 30, 2026 காலை வெல்டிங் ஷிப்டுக்கு வர முடியாது என்று பதிவு செய்யப்பட்டு, மாற்று பணியாளருக்கு திறக்கப்பட்டது.
               </p>
 
-              <dl className="mt-3 space-y-1.5 rounded-xl bg-white p-3 text-sm ring-1 ring-emerald-200">
+              <dl className="mt-3 space-y-1.5 rounded-xl bg-[#FAF8F5] p-3 text-sm ring-1 ring-[#D9D6CF]">
                 <div className="flex justify-between gap-2">
-                  <dt className="text-slate-500">Worker</dt>
-                  <dd className="font-semibold text-slate-900">
+                  <dt className="text-[#555B65]">Worker</dt>
+                  <dd className="font-semibold text-[#24262B]">
                     {receipt.workerName} ({receipt.workerId})
                   </dd>
                 </div>
                 <div className="flex justify-between gap-2">
-                  <dt className="text-slate-500">Date</dt>
-                  <dd className="font-semibold text-slate-900">
+                  <dt className="text-[#555B65]">Date</dt>
+                  <dd className="font-semibold text-[#24262B]">
                     {receipt.dateDisplay} ({receipt.serviceDate})
                   </dd>
                 </div>
                 <div className="flex justify-between gap-2">
-                  <dt className="text-slate-500">Shift</dt>
-                  <dd className="font-semibold text-slate-900">
+                  <dt className="text-[#555B65]">Shift</dt>
+                  <dd className="font-semibold text-[#24262B]">
                     {receipt.shiftLabel} ({receipt.timeRange})
                   </dd>
                 </div>
                 <div className="flex justify-between gap-2">
-                  <dt className="text-slate-500">Shift status</dt>
+                  <dt className="text-[#555B65]">Shift status</dt>
                   <dd
                     className={`font-semibold ${
                       workerState.shift.assignedWorkerName
-                        ? "text-emerald-700"
-                        : "text-amber-700"
+                        ? "text-[#166047]"
+                        : "text-[#774500]"
                     }`}
                   >
                     {workerState.shift.assignedWorkerName
@@ -798,30 +812,30 @@ export default function RaviWorkerScreen({
                   </dd>
                 </div>
                 <div className="flex justify-between gap-2">
-                  <dt className="text-slate-500">Fill request</dt>
-                  <dd className="font-mono text-xs text-slate-700">{receipt.requestId}</dd>
+                  <dt className="text-[#555B65]">Fill request</dt>
+                  <dd className="font-mono text-xs text-[#555B65]">{receipt.requestId}</dd>
                 </div>
                 <div className="flex justify-between gap-2">
-                  <dt className="text-slate-500">Receipt ID</dt>
-                  <dd className="truncate font-mono text-xs text-slate-700">
+                  <dt className="text-[#555B65]">Receipt ID</dt>
+                  <dd className="truncate font-mono text-xs text-[#555B65]">
                     {receipt.operationId}
                   </dd>
                 </div>
               </dl>
 
               {receipt.transcript && (
-                <div className="mt-3 rounded-xl bg-white/80 p-2.5 text-xs text-slate-700 ring-1 ring-emerald-200">
+                <div className="mt-3 rounded-xl bg-[#FAF8F5] p-2.5 text-xs text-[#555B65] ring-1 ring-[#D9D6CF]">
                   <div className="flex items-center gap-2">
-                    <span className="font-semibold uppercase tracking-wide text-slate-500">
+                    <span className="font-semibold uppercase tracking-wide text-[#555B65]">
                       Transcript
                     </span>
                     {receipt.source === "sample" && (
-                      <span className="rounded bg-slate-200 px-1.5 py-0.5 text-[10px] font-semibold text-slate-700">
+                      <VidiBadge tone="neutral" className="px-2 py-0.5 text-[10px]">
                         sample transcript
-                      </span>
+                      </VidiBadge>
                     )}
                   </div>
-                  <p className="mt-1 font-medium text-slate-900">{receipt.transcript}</p>
+                  <p className="mt-1 font-medium text-[#24262B]">{receipt.transcript}</p>
                 </div>
               )}
             </div>
@@ -835,16 +849,16 @@ export default function RaviWorkerScreen({
       {!isAbsenceSaved && (
         <section
           aria-label="Voice reporting controls"
-          className="rounded-2xl bg-white p-4 shadow-sm ring-1 ring-slate-200"
+          className="rounded-2xl border border-[#D9D6CF] bg-white p-4 shadow-sm"
         >
           <div className="mb-3 flex items-center justify-between gap-2 text-xs">
-            <span className="font-semibold text-slate-600">
+            <span className="font-semibold text-[#555B65]">
               Voice input ({workerState.sttProvider === "wispr" ? "Wispr" : "Sarvam"})
             </span>
             {workerState.sttKeyConfigured ? (
               <VidiBadge tone="green">Key configured</VidiBadge>
             ) : (
-              <VidiBadge tone="amber">key not set</VidiBadge>
+              <VidiBadge tone="neutral">key not set</VidiBadge>
             )}
           </div>
 
@@ -856,10 +870,10 @@ export default function RaviWorkerScreen({
                 onClick={handleMicToggle}
                 disabled={phase === "transcribing" || phase === "saving"}
                 aria-pressed={phase === "recording"}
-                className={`flex min-h-20 w-full flex-col items-center justify-center gap-1.5 rounded-[var(--vidi-radius)] px-4 py-3 text-center font-bold shadow-sm transition active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-60 ${
+                className={`flex min-h-14 w-full flex-col items-center justify-center gap-1.5 rounded-[var(--vidi-radius)] px-4 py-3 text-center font-semibold shadow-sm transition active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-60 ${
                   phase === "recording"
-                    ? "bg-red-600 text-white ring-4 ring-red-200"
-                    : "bg-[var(--vidi-indigo)] text-white hover:bg-[var(--vidi-indigo-hover)]"
+                    ? "bg-[#9A302F] text-white"
+                    : "bg-[#493ACC] text-white hover:bg-[#3D30AD]"
                 }`}
               >
                 {phase === "recording" ? (
@@ -868,7 +882,7 @@ export default function RaviWorkerScreen({
                       <Square className="h-5 w-5 fill-current" />
                       <span className="text-base">நிறுத்து · Tap to Stop</span>
                     </span>
-                    <span className="inline-flex items-center gap-1.5 rounded-full bg-red-700/80 px-2.5 py-0.5 text-xs font-mono">
+                    <span className="inline-flex items-center gap-1.5 rounded-full bg-black/20 px-2.5 py-0.5 text-xs font-mono">
                       <span className="h-2 w-2 animate-pulse rounded-full bg-white" />
                       Recording {formatSeconds(elapsedSec)}
                     </span>
@@ -905,7 +919,7 @@ export default function RaviWorkerScreen({
                 <span>{confirmCopy.trySample}</span>
               </VidiButton>
 
-              <p className="text-center text-xs font-medium text-slate-500">
+              <p className="text-center text-xs font-medium text-[#555B65]">
                 {confirmCopy.needsKeyNote}
               </p>
 
@@ -916,8 +930,8 @@ export default function RaviWorkerScreen({
                 aria-pressed={phase === "recording"}
                 className={`mt-1 inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-[var(--vidi-radius)] border px-4 py-2 text-sm font-semibold transition disabled:cursor-not-allowed disabled:opacity-60 ${
                   phase === "recording"
-                    ? "border-red-600 bg-red-600 text-white"
-                    : "border-slate-300 bg-white text-slate-700 hover:bg-slate-50"
+                    ? "border-[#9A302F] bg-[#9A302F] text-white"
+                    : "border-[#D9D6CF] bg-white text-[#24262B] hover:border-[#24262B] hover:bg-[#FAF8F5]"
                 }`}
               >
                 {phase === "recording" ? (
@@ -937,19 +951,15 @@ export default function RaviWorkerScreen({
 
           {phase === "recording" && (
             <div className="mt-3 flex justify-end">
-              <button
-                type="button"
-                onClick={cancelRecording}
-                className="inline-flex min-h-11 items-center gap-1.5 rounded-xl border border-slate-300 bg-white px-4 py-2 text-sm font-semibold text-slate-700 hover:bg-slate-50"
-              >
+              <VidiButton variant="text" onClick={cancelRecording}>
                 <X className="h-4 w-4" />
                 Cancel Recording
-              </button>
+              </VidiButton>
             </div>
           )}
 
           {phase === "idle" && (
-            <p className="mt-3 text-center text-xs text-slate-500">
+            <p className="mt-3 text-center text-xs text-[#555B65]">
               எ.கா: &ldquo;இன்னிக்கு காலை ஷிப்டுக்கு வர முடியாது&rdquo;
             </p>
           )}
@@ -957,9 +967,9 @@ export default function RaviWorkerScreen({
           {micError && (
             <div
               role="alert"
-              className="mt-3 flex items-start gap-2 rounded-xl bg-amber-50 p-3 text-sm text-amber-900 ring-1 ring-amber-200"
+              className="mt-3 flex items-start gap-2 rounded-xl border border-[#F0C6C4] bg-[#FCEDEC] p-3 text-sm font-medium text-[#9A302F]"
             >
-              <AlertCircle className="mt-0.5 h-4 w-4 shrink-0 text-amber-600" />
+              <AlertCircle className="mt-0.5 h-4 w-4 shrink-0 text-[#9A302F]" />
               <span>{micError}</span>
             </div>
           )}
@@ -1008,75 +1018,73 @@ export default function RaviWorkerScreen({
         </section>
       )}
 
-      {/* Transcription Error / Missing Key state */}
+      {/* Transcription Error / Missing Key state (white card, brick-red status strip beside recovery action) */}
       {!isAbsenceSaved && phase === "error" && txError && (
         <section
           role="alert"
-          className="rounded-2xl border border-rose-200 bg-rose-50 p-4 shadow-sm"
+          className="rounded-2xl border border-[#D9D6CF] bg-white p-4 shadow-sm"
         >
-          <div className="flex items-start gap-2.5">
-            <AlertCircle className="mt-0.5 h-5 w-5 shrink-0 text-rose-600" />
-            <div className="flex-1">
-              <p className="text-sm font-bold text-rose-900">
-                {txError.outcome === "missing_key"
-                  ? "Sarvam transcription unavailable"
-                  : "Transcription failed"}
-              </p>
-              <p className="mt-1 text-base font-semibold text-rose-800">
-                {txError.message}
-              </p>
-            </div>
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <VidiBadge tone="red">
+              <AlertCircle className="h-3.5 w-3.5" />
+              {txError.outcome === "missing_key"
+                ? "Transcription unavailable"
+                : "Transcription failed"}
+            </VidiBadge>
           </div>
+          <p className="mt-2.5 rounded-xl border border-[#F0C6C4] bg-[#FCEDEC] px-3 py-2 text-sm font-semibold text-[#9A302F]">
+            {txError.message}
+          </p>
 
           <div className="mt-4 flex flex-wrap gap-2">
             {audioBlob && (
-              <button
-                type="button"
+              <VidiButton
+                variant="primary"
                 onClick={() => void sendAudioForTranscription(audioBlob)}
-                className="inline-flex min-h-11 flex-1 items-center justify-center gap-1.5 rounded-xl bg-rose-600 px-4 py-2 text-sm font-bold text-white hover:bg-rose-700"
+                className="flex-1"
               >
                 <RefreshCw className="h-4 w-4" />
                 Retry
-              </button>
+              </VidiButton>
             )}
-            <button
-              type="button"
+            <VidiButton
+              variant="secondary"
               onClick={handleUseSampleTranscript}
-              className="inline-flex min-h-11 flex-1 items-center justify-center gap-1.5 rounded-xl border border-slate-300 bg-white px-4 py-2 text-sm font-bold text-slate-800 hover:bg-slate-50"
+              className="flex-1"
             >
-              Use Sample Transcript
-            </button>
+              {confirmCopy.trySample}
+            </VidiButton>
           </div>
         </section>
       )}
 
-      {/* Transcript & Confirmation / Clarification Screen */}
+      {/* Transcript & Confirmation / Clarification Screen (white card, Confirm indigo, Try again outlined, Cancel text) */}
       {!isAbsenceSaved && (phase === "review" || phase === "saving") && draft && (
         <section
           aria-label="Transcript confirmation"
-          className="rounded-2xl border-2 border-indigo-200 bg-white p-4 shadow-md"
+          className="rounded-2xl border border-[#D9D6CF] bg-white p-4 shadow-sm"
         >
           {/* Transcript shown once with sample label when applicable */}
-          <div className="rounded-xl bg-slate-50 p-3 ring-1 ring-slate-200">
+          <div className="rounded-xl bg-[#FAF8F5] p-3 ring-1 ring-[#D9D6CF]">
             <div className="flex flex-wrap items-center justify-between gap-2">
-              <span className="text-xs font-semibold text-slate-500">
+              <span className="text-xs font-semibold text-[#555B65]">
                 {confirmCopy.transcriptLabel}
               </span>
               {draft.source === "sample" ? (
-                <VidiBadge tone="amber">{confirmCopy.sampleLabel}</VidiBadge>
+                <VidiBadge tone="neutral">{confirmCopy.sampleLabel}</VidiBadge>
               ) : (
-                <VidiBadge tone="indigo">
+                <VidiBadge tone="neutral">
                   {draft.provider || "sarvam"}
                   {draft.model ? ` · ${draft.model}` : ""}
                 </VidiBadge>
               )}
             </div>
             {draft.switchedFromError && (
-              <p className="mt-1.5 text-xs font-semibold text-amber-800">
+              <p className="mt-1.5 text-xs font-medium text-[#555B65]">
                 Switched to sample transcript after transcription error.
               </p>
             )}
-            <p className="mt-2 break-words text-base font-semibold text-slate-900">
+            <p className="mt-2 break-words text-base font-semibold text-[#24262B]">
               {draft.transcript}
             </p>
           </div>
@@ -1084,24 +1092,24 @@ export default function RaviWorkerScreen({
           {/* Focused confirmation question + single clear shift line */}
           {draft.interpretation.polarity === "cannot_come" ? (
             <div className="mt-4">
-              <h3 className="text-lg font-bold leading-snug text-slate-900">
+              <h3 className="text-lg font-bold leading-snug text-[#24262B]">
                 {confirmCopy.askAbsence}
               </h3>
-              <p className="mt-1 text-sm font-semibold text-indigo-900">
+              <p className="mt-1 text-sm font-semibold text-[#24262B]">
                 {confirmCopy.shiftSummary}
               </p>
-              <p className="mt-1 text-xs text-slate-500">
+              <p className="mt-1 text-xs text-[#555B65]">
                 {confirmCopy.otherReading}
               </p>
             </div>
           ) : (
             <div className="mt-4">
-              <p className="text-base font-bold leading-snug text-slate-900">
+              <p className="text-base font-bold leading-snug text-[#24262B]">
                 {uiLang === "ta"
                   ? draft.interpretation.tamilPrompt
                   : draft.interpretation.englishPrompt}
               </p>
-              <p className="mt-1 text-xs text-slate-500">
+              <p className="mt-1 text-xs text-[#555B65]">
                 {uiLang === "ta"
                   ? draft.interpretation.englishPrompt
                   : draft.interpretation.tamilPrompt}
@@ -1112,9 +1120,10 @@ export default function RaviWorkerScreen({
           {saveError && (
             <div
               role="alert"
-              className="mt-3 rounded-xl bg-rose-50 p-3 text-sm font-medium text-rose-800 ring-1 ring-rose-200"
+              className="mt-3 flex items-start gap-2 rounded-xl border border-[#F0C6C4] bg-[#FCEDEC] p-3 text-sm font-medium text-[#9A302F]"
             >
-              {saveError}
+              <AlertCircle className="mt-0.5 h-4 w-4 shrink-0 text-[#9A302F]" />
+              <span>{saveError}</span>
             </div>
           )}
 
@@ -1132,20 +1141,20 @@ export default function RaviWorkerScreen({
                   ? confirmCopy.saving
                   : confirmCopy.confirmAbsence}
               </VidiButton>
-              <div className="grid grid-cols-2 gap-2.5">
+              <div className="flex items-center justify-between gap-3">
                 <VidiButton
                   variant="secondary"
                   onClick={handleTryAgain}
                   disabled={phase === "saving"}
-                  className="w-full"
+                  className="flex-1"
                 >
                   {confirmCopy.tryAgain}
                 </VidiButton>
                 <VidiButton
-                  variant="secondary"
+                  variant="text"
                   onClick={handleCancelDraft}
                   disabled={phase === "saving"}
-                  className="w-full"
+                  className="px-4"
                 >
                   {confirmCopy.cancel}
                 </VidiButton>
@@ -1155,25 +1164,26 @@ export default function RaviWorkerScreen({
 
           {draft.interpretation.polarity === "unclear" && (
             <div className="mt-4 flex flex-col gap-2.5">
-              <button
-                type="button"
+              <VidiButton
+                variant="primary"
+                size="lg"
                 onClick={() => handleClarifyChoice("cannot_come")}
-                className="min-h-12 w-full rounded-xl bg-amber-600 px-4 py-3 text-base font-bold text-white hover:bg-amber-700"
+                className="w-full"
               >
                 வர முடியாது · I can&apos;t come
-              </button>
-              <button
-                type="button"
+              </VidiButton>
+              <VidiButton
+                variant="secondary"
                 onClick={() => handleClarifyChoice("can_come")}
-                className="min-h-12 w-full rounded-xl bg-emerald-600 px-4 py-3 text-base font-bold text-white hover:bg-emerald-700"
+                className="w-full"
               >
                 வர முடியும் · I can come
-              </button>
-              <div className="grid grid-cols-2 gap-2.5">
-                <VidiButton variant="secondary" onClick={handleTryAgain} className="w-full">
+              </VidiButton>
+              <div className="flex items-center justify-between gap-3">
+                <VidiButton variant="secondary" onClick={handleTryAgain} className="flex-1">
                   {confirmCopy.tryAgain}
                 </VidiButton>
-                <VidiButton variant="secondary" onClick={handleCancelDraft} className="w-full">
+                <VidiButton variant="text" onClick={handleCancelDraft} className="px-4">
                   {confirmCopy.cancel}
                 </VidiButton>
               </div>
@@ -1189,11 +1199,11 @@ export default function RaviWorkerScreen({
               >
                 சரி · Keep Me Assigned
               </VidiButton>
-              <div className="grid grid-cols-2 gap-2.5">
-                <VidiButton variant="secondary" onClick={handleTryAgain} className="w-full">
+              <div className="flex items-center justify-between gap-3">
+                <VidiButton variant="secondary" onClick={handleTryAgain} className="flex-1">
                   {confirmCopy.tryAgain}
                 </VidiButton>
-                <VidiButton variant="secondary" onClick={handleCancelDraft} className="w-full">
+                <VidiButton variant="text" onClick={handleCancelDraft} className="px-4">
                   {confirmCopy.cancel}
                 </VidiButton>
               </div>

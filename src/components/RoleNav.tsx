@@ -13,7 +13,7 @@ export default function RoleNav({ active }: { active: ActiveRoleTab }) {
   return (
     <nav
       aria-label="Demo session views"
-      className="grid grid-cols-4 gap-1.5 rounded-2xl bg-slate-200/80 p-1.5"
+      className="grid grid-cols-4 gap-1.5 rounded-2xl border border-[#D9D6CF] bg-[#F2F0EC] p-1.5"
     >
       {TABS.map((tab) => {
         const isActive = tab.key === active;
@@ -21,10 +21,10 @@ export default function RoleNav({ active }: { active: ActiveRoleTab }) {
           <Link
             key={tab.key}
             href={tab.href}
-            className={`flex min-h-10 items-center justify-center rounded-xl px-2 py-1.5 text-center text-xs font-bold transition ${
+            className={`flex min-h-10 items-center justify-center rounded-xl px-2 py-1.5 text-center text-xs font-bold transition focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#4F46E5] ${
               isActive
-                ? "bg-white text-slate-900 shadow-sm"
-                : "text-slate-600 hover:bg-white/60 hover:text-slate-900"
+                ? "bg-white text-[#24262B] shadow-sm ring-1 ring-[#D9D6CF]"
+                : "text-[#555B65] hover:bg-white/70 hover:text-[#24262B]"
             }`}
           >
             {tab.label}

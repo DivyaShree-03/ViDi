@@ -48,7 +48,7 @@ export default function RootLayout({
       suppressHydrationWarning
       className={`${notoSans.variable} ${notoSansTamil.variable} ${notoSansDevanagari.variable}`}
     >
-      <body className="min-h-dvh bg-slate-100 text-slate-900 antialiased">
+      <body className="min-h-dvh bg-[#FAF8F5] text-[#24262B] antialiased">
         {children}
       </body>
     </html>

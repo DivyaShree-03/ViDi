@@ -9,7 +9,7 @@
 }
 
 .wl-root :is(a, button):focus-visible {
-  outline: 2px solid var(--vidi-indigo);
+  outline: 2px solid var(--vidi-focus);
   outline-offset: 2px;
 }
 
@@ -48,7 +48,7 @@
 
 .wl-lang-picker:focus-visible,
 .wl-lang-picker-native:has(select:focus-visible) {
-  outline: 2px solid var(--vidi-indigo);
+  outline: 2px solid var(--vidi-focus);
   outline-offset: 2px;
 }
 
@@ -112,13 +112,13 @@
 }
 
 .wl-lang-option:focus-visible {
-  outline: 2px solid var(--vidi-indigo);
+  outline: 2px solid var(--vidi-focus);
   outline-offset: -2px;
 }
 
 .wl-lang-option-selected {
   background-color: #eeedff;
-  color: #3730a3;
+  color: #3d30ad;
   font-weight: 600;
 }
 
