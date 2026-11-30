@@ -1,0 +1,10 @@
+{
+  "explorer.fileNesting.enabled": true,
+  "explorer.fileNesting.patterns": {
+    ".env.example": ".env, .env.*"
+  },
+  "files.exclude": {
+    "tsconfig.tsbuildinfo": true
+  }
+}
+

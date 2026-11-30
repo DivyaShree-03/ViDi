@@ -79,3 +79,19 @@ npm run build
 | `SARVAM_STT_MODEL` | Sarvam ASR model | `saaras:v4` |
 | `SARVAM_STT_MODE` | Sarvam output mode | `transcribe` |
 | `DATABASE_PATH` | SQLite database file path | `./data/vidi.db` (Docker: `/app/data/vidi.db`) |
+
+## Documentation
+
+Project blueprint and design documents are located in [`docs/`](./docs/):
+
+- [PRD](./docs/PRD.md) — Problem statement, users, and scope
+- [Architecture](./docs/ARCHITECTURE.md) — System overview and service boundaries
+- [Data Model](./docs/DATA_MODEL.md) — SQLite schema and seeded shop roster
+- [Shift Fill Rules](./docs/SHIFT_FILL_RULES.md) — Eligibility, ranking, and offer lifecycle
+- [Actions Schema](./docs/ACTIONS_SCHEMA.md) — Transcript-to-action contract
+- [UI & UX](./docs/UI_UX.md) — Worker and owner screen flows
+- [Tech Stack](./docs/TECH_STACK.md) — Framework, speech providers, and runtime choices
+- [Failure Modes](./docs/FAILURE_MODES.md) — Concurrency, idempotency, and recovery rules
+- [Measurement Plan](./docs/MEASUREMENT_PLAN.md) — Evaluation criteria and smoke-test protocol
+- [Build Plan](./docs/BUILD_PLAN.md) — Implementation milestones
+- [Submission](./docs/SUBMISSION.md) — Delivery checklist and demo script
