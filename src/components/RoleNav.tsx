@@ -21,11 +21,10 @@ export default function RoleNav({ active }: { active: ActiveRoleTab }) {
           <Link
             key={tab.key}
             href={tab.href}
-            className={`flex min-h-10 items-center justify-center rounded-xl px-2 py-1.5 text-center text-xs font-bold transition focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#4F46E5] ${
-              isActive
-                ? "bg-white text-[#24262B] shadow-sm ring-1 ring-[#D9D6CF]"
-                : "text-[#555B65] hover:bg-white/70 hover:text-[#24262B]"
-            }`}
+            className={`flex min-h-10 items-center justify-center rounded-xl px-2 py-1.5 text-center text-xs font-bold transition focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#4F46E5] ${isActive
+              ? "bg-white text-[#24262B] shadow-sm ring-1 ring-[#D9D6CF]"
+              : "text-[#555B65] hover:bg-white/70 hover:text-[#24262B]"
+              }`}
           >
             {tab.label}
           </Link>

@@ -669,8 +669,7 @@ export default function RaviWorkerScreen({
               {workerState.shopName} · Worker Screen
             </p>
             <h1 className="mt-1 text-2xl font-bold text-[#24262B]">
-              {workerState.worker.displayName}{" "}
-              <span className="text-lg font-medium text-[#555B65]">(ரவி)</span>
+              {workerState.worker.displayName}
             </h1>
           </div>
           <VidiBadge tone="neutral">தமிழ் · Tamil</VidiBadge>
@@ -680,9 +679,6 @@ export default function RaviWorkerScreen({
           <span className="inline-flex items-center gap-1.5 rounded-lg bg-[#FAF8F5] px-2.5 py-1 font-medium text-[#555B65] ring-1 ring-[#D9D6CF]">
             <Calendar className="h-3.5 w-3.5 text-[#555B65]" />
             Today (Demo): {workerState.demoDateEn}
-          </span>
-          <span className="inline-flex items-center gap-1 rounded-lg bg-[#FAF8F5] px-2.5 py-1 font-medium text-[#555B65] ring-1 ring-[#D9D6CF]">
-            {workerState.demoDateTa}
           </span>
         </div>
       </header>
@@ -703,9 +699,6 @@ export default function RaviWorkerScreen({
             <h2 className="mt-1 text-xl font-bold text-[#24262B]">
               {workerState.shift.label}
             </h2>
-            <p className="text-sm font-medium text-[#555B65]">
-              {workerState.shift.labelTa}
-            </p>
           </div>
           {workerState.shift.isAssignedToRavi ? (
             <VidiBadge tone="neutral">
@@ -956,12 +949,6 @@ export default function RaviWorkerScreen({
                 Cancel Recording
               </VidiButton>
             </div>
-          )}
-
-          {phase === "idle" && (
-            <p className="mt-3 text-center text-xs text-[#555B65]">
-              எ.கா: &ldquo;இன்னிக்கு காலை ஷிப்டுக்கு வர முடியாது&rdquo;
-            </p>
           )}
 
           {micError && (
